@@ -20,6 +20,15 @@ require_once __DIR__ . '/includes/site-search.php';
 
 /**
  * =========================================================
+ * VESTIS ELITES — INDEXED SEARCH ENGINE
+ * =========================================================
+ */
+
+require_once __DIR__ . '/includes/search/search-runtime.php';
+require_once __DIR__ . '/includes/search/search-frontend.php';
+
+/**
+ * =========================================================
  * VESTIS ELITES — GLOBAL SOCIAL SHARING IMAGE
  * =========================================================
  */
