@@ -25,7 +25,7 @@ if ( ! function_exists( 've_search_get_config' ) ) {
             'system' => array(
                 'version'        => '1.0.0',
                 'schema_version' => '1.0.0',
-                'minimum_term_length' => 2,
+                'minimum_term_length' => 1,
                 'maximum_term_length' => 80,
             ),
 
@@ -113,7 +113,7 @@ if ( ! function_exists( 've_search_get_config' ) ) {
              */
             'predictive' => array(
                 'enabled' => true,
-                'minimum_characters' => 2,
+                'minimum_characters' => 1,
                 'maximum_groups' => 9,
                 'maximum_results_per_group' => 5,
             ),
@@ -131,7 +131,7 @@ if ( ! function_exists( 've_search_get_config' ) ) {
              */
             'cache' => array(
                 'enabled' => true,
-                'expiration' => 300,
+                'expiration' => 45,
             ),
 
             /*
