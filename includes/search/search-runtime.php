@@ -143,8 +143,23 @@ add_action( 'before_delete_post', 've_search_runtime_delete_post' );
 
 if ( ! function_exists( 've_search_runtime_queue_product_terms' ) ) {
     function ve_search_runtime_queue_product_terms( $object_id, $terms, $tt_ids, $taxonomy, $append, $old_tt_ids ) {
-        if ( 'product' === get_post_type( $object_id ) && in_array( $taxonomy, array( 'product_cat', 'product_brand', 'product_tag' ), true ) && 'yes' === get_option( 've_search_database_ready', 'no' ) ) {
-            ve_search_queue_enqueue( $object_id, 'product', 'upsert' );
+        $post_type = get_post_type( $object_id );
+        $config    = ve_search_get_config();
+        $classification_taxonomy = isset( $config['classification']['taxonomy'] )
+            ? $config['classification']['taxonomy']
+            : 've_search_classification';
+
+        $is_classification_change = $taxonomy === $classification_taxonomy
+            && in_array( $post_type, array( 'product', 'post', 'page' ), true );
+
+        $is_product_taxonomy_change = 'product' === $post_type
+            && in_array( $taxonomy, array( 'product_cat', 'product_brand', 'product_tag' ), true );
+
+        if (
+            ( $is_classification_change || $is_product_taxonomy_change )
+            && 'yes' === get_option( 've_search_database_ready', 'no' )
+        ) {
+            ve_search_queue_enqueue( $object_id, $post_type, 'upsert' );
             wp_schedule_single_event( time() + 10, 've_search_worker_tick' );
         }
     }
