@@ -19,14 +19,14 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
                 <label class="screen-reader-text" for="ve-indexed-search-input">Search Vestis Elites</label>
                 <div class="ve-indexed-search__field">
                     <span aria-hidden="true" class="ve-indexed-search__icon">⌕</span>
-                    <input id="ve-indexed-search-input" class="ve-indexed-search__input" type="search" name="ve_search_query" value="<?php echo esc_attr( $query ); ?>" placeholder="Search products, services, journal..." autocomplete="off" minlength="2" maxlength="80">
+                    <input id="ve-indexed-search-input" class="ve-indexed-search__input" type="search" name="ve_search_query" value="<?php echo esc_attr( $query ); ?>" placeholder="Search products, services, journal..." autocomplete="off" minlength="1" maxlength="80">
                     <button class="ve-indexed-search__clear" type="button" aria-label="Clear search" hidden>×</button>
                     <button class="ve-indexed-search__submit" type="submit" aria-label="Search">⌕</button>
                 </div>
                 <div class="ve-indexed-search__suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
             </form>
             <div class="ve-indexed-search__results" aria-live="polite">
-                <?php if ( '' !== $query ) : ?><p class="ve-indexed-search__status">Searching the Vestis Elites index…</p><?php else : ?><p class="ve-indexed-search__hint">Enter at least two characters to search.</p><?php endif; ?>
+                <?php if ( '' !== $query ) : ?><p class="ve-indexed-search__status">Searching the Vestis Elites index…</p><?php else : ?><p class="ve-indexed-search__hint">Start typing to see suggestions.</p><?php endif; ?>
             </div>
         </section>
         <style>
@@ -104,11 +104,11 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
                 if(!data.total_results){const empty=document.createElement('p');empty.className='ve-indexed-search__hint';empty.textContent='No matching results found. Try another search term.';results.appendChild(empty)}
             };
             async function fetchData(url){if(request)request.abort();request=new AbortController();const response=await fetch(url,{credentials:'same-origin',signal:request.signal,headers:{'X-Requested-With':'XMLHttpRequest'}});const data=await response.json();if(!response.ok)throw new Error(data.message||'Search is temporarily unavailable.');return data}
-            async function loadResults(page=1,group=''){const q=input.value.trim();if(q.length<2)return;activePage=page;activeGroup=group;results.innerHTML='<p class="ve-indexed-search__status">Searching…</p>';suggestions.hidden=true;try{const data=await fetchData(endpoint('results',{q,page,per_page:20,...(group?{group}:{})}));renderResults(data)}catch(e){if(e.name!=='AbortError')results.textContent=e.message}}
+            async function loadResults(page=1,group=''){const q=input.value.trim();if(q.length<1)return;activePage=page;activeGroup=group;results.innerHTML='<p class="ve-indexed-search__status">Searching…</p>';suggestions.hidden=true;try{const data=await fetchData(endpoint('results',{q,page,per_page:20,...(group?{group}:{})}));renderResults(data)}catch(e){if(e.name!=='AbortError')results.textContent=e.message}}
             input.addEventListener('input',()=>{clear.hidden=!input.value;clearTimeout(timer);const q=input.value.trim();if(q.length<2){suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';return}timer=setTimeout(async()=>{try{const data=await fetchData(endpoint('predictive',{q}));renderSuggestions(data)}catch(e){if(e.name!=='AbortError'){suggestions.hidden=true;results.textContent=e.message||'Search is temporarily unavailable.'}}},250)});
             input.addEventListener('focus',()=>{if(input.value.trim().length>=2)input.dispatchEvent(new Event('input'))});
             clear.addEventListener('click',()=>{input.value='';clear.hidden=true;suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';input.focus()});
-            form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q.length>=2){const url=new URL(location.href);url.searchParams.set('ve_search_query',q);history.pushState({},'',url);loadResults(1,'')}});
+            form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q.length>=1){const url=new URL(location.href);url.searchParams.set('ve_search_query',q);history.pushState({},'',url);loadResults(1,'')}});
             document.addEventListener('click',e=>{if(!root.contains(e.target))suggestions.hidden=true});
             if(cfg.query){loadResults(1,'')}
         })();
