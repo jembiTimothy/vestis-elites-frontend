@@ -4,6 +4,70 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+/**
+ * Return a compact, cached catalogue for instant browser-side suggestions.
+ *
+ * The visitor receives this small lookup list with the page, so typing does
+ * not need to wait for a REST request before suggestions can appear.
+ *
+ * @return array
+ */
+if ( ! function_exists( 've_search_get_preloaded_catalogue' ) ) {
+    function ve_search_get_preloaded_catalogue() {
+        global $wpdb;
+
+        $cache_key = 've_search_preloaded_catalogue_v1';
+        $cached    = get_transient( $cache_key );
+
+        if ( is_array( $cached ) ) {
+            return $cached;
+        }
+
+        if ( ! function_exists( 've_search_engine_get_table' ) ) {
+            return array();
+        }
+
+        $table = ve_search_engine_get_table();
+
+        if ( is_wp_error( $table ) ) {
+            return array();
+        }
+
+        $rows = $wpdb->get_results(
+            "SELECT group_key, title, keywords, sku, url, image_url
+            FROM {$table}
+            WHERE status = 'published'
+            AND visibility = 'public'
+            ORDER BY group_key ASC, title ASC
+            LIMIT 500",
+            ARRAY_A
+        );
+
+        if ( ! is_array( $rows ) ) {
+            return array();
+        }
+
+        $catalogue = array();
+
+        foreach ( $rows as $row ) {
+            $catalogue[] = array(
+                'group'     => sanitize_key( $row['group_key'] ?? '' ),
+                'title'     => sanitize_text_field( $row['title'] ?? '' ),
+                'keywords'  => sanitize_text_field( $row['keywords'] ?? '' ),
+                'sku'       => sanitize_text_field( $row['sku'] ?? '' ),
+                'url'       => esc_url_raw( $row['url'] ?? '' ),
+                'image_url' => ! empty( $row['image_url'] )
+                    ? esc_url_raw( $row['image_url'] )
+                    : '',
+            );
+        }
+
+        set_transient( $cache_key, $catalogue, 5 * MINUTE_IN_SECONDS );
+
+        return $catalogue;
+    }
+}
+
 if ( ! function_exists( 've_search_render_indexed_search' ) ) {
     function ve_search_render_indexed_search() {
         $query = isset( $_GET['ve_search_query'] ) ? sanitize_text_field( wp_unslash( $_GET['ve_search_query'] ) ) : '';
@@ -11,6 +75,7 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
             'endpoint' => esc_url_raw( rest_url( 've-search/v1/' ) ),
             'query'    => $query,
             'labels'   => ve_search_get_config()['groups'],
+            'catalogue' => ve_search_get_preloaded_catalogue(),
         );
         ob_start();
         ?>
@@ -69,6 +134,33 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
             let timer=null, request=null, activePage=1, activeGroup='';
             const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
             const endpoint=(name,params)=>cfg.endpoint+name+'?'+new URLSearchParams(params).toString();
+            const renderLocalSuggestions=q=>{
+                const term=q.toLocaleLowerCase();
+                const words=term.split(/\\s+/).filter(Boolean);
+                const ranked=(cfg.catalogue||[]).map(item=>{
+                    const title=String(item.title||'').toLocaleLowerCase();
+                    const keywords=String(item.keywords||'').toLocaleLowerCase();
+                    const sku=String(item.sku||'').toLocaleLowerCase();
+                    let score=99;
+                    if(title===term)score=0;
+                    else if(title.startsWith(term))score=1;
+                    else if(words.some(word=>title.split(/\\s+/).some(token=>token.startsWith(word))))score=2;
+                    else if(sku.startsWith(term))score=3;
+                    else if(keywords.split(/[\\s,]+/).some(token=>token.startsWith(term)))score=4;
+                    else if(title.includes(term)||keywords.includes(term))score=5;
+                    if(score===99)return null;
+                    return {item,score};
+                }).filter(Boolean).sort((a,b)=>a.score-b.score||a.item.title.localeCompare(b.item.title));
+                const groups=[];
+                const labels=cfg.labels||{};
+                Object.keys(labels).forEach(key=>{
+                    const items=ranked.filter(entry=>entry.item.group===key).slice(0,5).map(entry=>({
+                        title:entry.item.title,url:entry.item.url,image_url:entry.item.image_url
+                    }));
+                    if(items.length)groups.push({key,label:labels[key],items});
+                });
+                renderSuggestions({groups});
+            };
             const renderSuggestions=data=>{
                 suggestions.innerHTML='';
                 (data.groups||[]).forEach(group=>{
@@ -105,9 +197,9 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
             };
             async function fetchData(url){if(request)request.abort();request=new AbortController();const response=await fetch(url,{credentials:'same-origin',signal:request.signal,headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});const type=response.headers.get('content-type')||'';if(!type.includes('application/json')){const body=(await response.text()).slice(0,180);throw new Error('Search endpoint returned a non-JSON response ('+response.status+'). Please retry.')}const data=await response.json();if(!response.ok)throw new Error(data.message||'Search is temporarily unavailable.');return data}
             async function loadResults(page=1,group=''){const q=input.value.trim();if(q.length<1)return;activePage=page;activeGroup=group;results.innerHTML='<p class="ve-indexed-search__status">Searching…</p>';suggestions.hidden=true;try{const data=await fetchData(endpoint('results',{q,page,per_page:20,...(group?{group}:{})}));renderResults(data)}catch(e){if(e.name!=='AbortError')results.textContent=e.message}}
-            input.addEventListener('input',()=>{clear.hidden=!input.value;clearTimeout(timer);const q=input.value.trim();if(q.length<1){suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Start typing to see suggestions.</p>';return}timer=setTimeout(async()=>{try{const data=await fetchData(endpoint('predictive',{q}));renderSuggestions(data)}catch(e){if(e.name!=='AbortError'){suggestions.hidden=true;results.textContent=e.message||'Search is temporarily unavailable.'}}},160)});
+            input.addEventListener('input',()=>{clear.hidden=!input.value;clearTimeout(timer);const q=input.value.trim();if(q.length<1){suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Start typing to see suggestions.</p>';return}renderLocalSuggestions(q)});
             input.addEventListener('focus',()=>{if(input.value.trim().length>=1)input.dispatchEvent(new Event('input'))});
-            clear.addEventListener('click',()=>{input.value='';clear.hidden=true;suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';input.focus()});
+            clear.addEventListener('click',()=>{input.value='';clear.hidden=true;suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Start typing to see suggestions.</p>';input.focus()});
             form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q.length>=1){const url=new URL(location.href);url.searchParams.set('ve_search_query',q);history.pushState({},'',url);loadResults(1,'')}});
             document.addEventListener('click',e=>{if(!root.contains(e.target))suggestions.hidden=true});
             if(cfg.query){loadResults(1,'')}
