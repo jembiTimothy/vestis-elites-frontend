@@ -224,7 +224,17 @@ function ve_site_search_ajax() {
 				'title' => $product->get_name(),
 				'url'   => esc_url_raw( get_permalink( $product->get_id() ) ),
 				'type'  => $group,
-				'price' => wp_strip_all_tags( $product->get_price_html() ),
+				'price' => html_entity_decode(
+					wp_strip_all_tags(
+						preg_replace(
+							'/<span[^>]*class=["\'][^"\']*screen-reader-text[^"\']*["\'][^>]*>.*?<\/span>/is',
+							'',
+							$product->get_price_html()
+						)
+					),
+					ENT_QUOTES,
+					get_bloginfo( 'charset' ) ?: 'UTF-8'
+				),
 				'image' => $image_url ? esc_url_raw( $image_url ) : '',
 			);
 
