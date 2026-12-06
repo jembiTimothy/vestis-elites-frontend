@@ -459,4 +459,3 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
         );
     }
 }
-￼Enter
