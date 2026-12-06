@@ -117,7 +117,8 @@ if ( ! function_exists( 've_search_engine_search_group' ) ) {
         $query,
         $group_key,
         $limit,
-        $page = 1
+        $page = 1,
+        $predictive = false
     ) {
         global $wpdb;
 
@@ -159,34 +160,39 @@ if ( ! function_exists( 've_search_engine_search_group' ) ) {
             )
         ";
 
-        $count_sql = "
-            SELECT COUNT(*)
-            FROM {$table}
-            WHERE {$where}
-        ";
-
-        $total = $wpdb->get_var(
-            $wpdb->prepare(
-                $count_sql,
-                $group_key,
-                $pattern,
-                $pattern,
-                $pattern,
-                $pattern
-            )
-        );
-
-        if ( null === $total || ! empty( $wpdb->last_error ) ) {
-            return new WP_Error(
-                've_search_engine_count_failed',
-                'The search result count could not be retrieved.'
+        if ( $predictive ) {
+            $total = 0;
+        } else {
+            $count_sql = "
+                SELECT COUNT(*)
+                FROM {$table}
+                WHERE {$where}
+            ";
+    
+            $total = $wpdb->get_var(
+                $wpdb->prepare(
+                    $count_sql,
+                    $group_key,
+                    $pattern,
+                    $pattern,
+                    $pattern,
+                    $pattern
+                )
             );
-        }
+    
+            if ( null === $total || ! empty( $wpdb->last_error ) ) {
+                return new WP_Error(
+                    've_search_engine_count_failed',
+                    'The search result count could not be retrieved.'
+                );
+            }
+    
+            $total  = absint( $total );
+            }
 
-        $total  = absint( $total );
         $offset = ( $page - 1 ) * $limit;
 
-        if ( 0 === $total || $offset >= $total ) {
+        if ( ! $predictive && ( 0 === $total || $offset >= $total ) ) {
             return array(
                 'items'       => array(),
                 'total'       => $total,
@@ -279,10 +285,10 @@ if ( ! function_exists( 've_search_engine_search_group' ) ) {
 
         return array(
             'items'       => $items,
-            'total'       => $total,
+            'total'       => $predictive ? count( $items ) : $total,
             'page'        => $page,
             'per_page'    => $limit,
-            'total_pages' => (int) ceil( $total / $limit ),
+            'total_pages' => $predictive ? 1 : (int) ceil( $total / $limit ),
         );
     }
 }
@@ -405,6 +411,17 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
             );
         }
 
+        $cache_ttl = 0;
+        $cache_key = '';
+        if ( $predictive && ! empty( $config['cache']['enabled'] ) ) {
+            $cache_ttl = max( 15, absint( $config['cache']['expiration'] ?? 45 ) );
+            $cache_key = 've_search_predictive_' . md5( strtolower( $query ) );
+            $cached = get_transient( $cache_key );
+            if ( is_array( $cached ) ) {
+                return $cached;
+            }
+        }
+
         $groups = array();
         $group_count = 0;
         $total_results = 0;
@@ -428,7 +445,8 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
                 $query,
                 $group_key,
                 $per_group,
-                $result_page
+                $result_page,
+                $predictive
             );
 
             if ( is_wp_error( $group_results ) ) {
@@ -449,7 +467,7 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
             $group_count++;
         }
 
-        return array(
+        $response = array(
             'query'         => $query,
             'predictive'    => $predictive,
             'group_filter'  => $group_filter,
@@ -457,5 +475,9 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
             'total_results' => $total_results,
             'group_count'   => count( $groups ),
         );
+        if ( $predictive && $cache_ttl > 0 ) {
+            set_transient( $cache_key, $response, $cache_ttl );
+        }
+        return $response;
     }
 }
