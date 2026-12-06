@@ -294,6 +294,8 @@ if ( ! function_exists( 've_search_upsert_index_record' ) ) {
             return new WP_Error( 've_search_index_write_failed', 'The search index record could not be saved.' );
         }
 
+        delete_transient( 've_search_preloaded_catalogue_v1' );
+
         return array(
             'object_id'   => $record['object_id'],
             'object_type' => $record['object_type'],
@@ -334,6 +336,8 @@ if ( ! function_exists( 've_search_delete_index_record' ) ) {
         if ( false === $result ) {
             return new WP_Error( 've_search_index_delete_failed', 'The search index record could not be deleted.' );
         }
+
+        delete_transient( 've_search_preloaded_catalogue_v1' );
 
         return array(
             'object_id'   => $object_id,
