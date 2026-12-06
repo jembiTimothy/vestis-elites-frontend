@@ -415,7 +415,8 @@ if ( ! function_exists( 've_search_execute_query' ) ) {
         $cache_key = '';
         if ( $predictive && ! empty( $config['cache']['enabled'] ) ) {
             $cache_ttl = max( 15, absint( $config['cache']['expiration'] ?? 45 ) );
-            $cache_key = 've_search_predictive_' . md5( strtolower( $query ) );
+            $index_version = get_option( 've_search_index_version', '1' );
+            $cache_key = 've_search_predictive_' . md5( $index_version . '|' . strtolower( $query ) );
             $cached = get_transient( $cache_key );
             if ( is_array( $cached ) ) {
                 return $cached;
