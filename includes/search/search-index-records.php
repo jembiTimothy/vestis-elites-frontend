@@ -266,6 +266,16 @@ if ( ! function_exists( 've_search_build_index_record' ) ) {
         return $record;
     }
 }
+if ( ! function_exists( 've_search_bump_index_version' ) ) {
+    function ve_search_bump_index_version() {
+        update_option(
+            've_search_index_version',
+            sprintf( '%.6F-%s', microtime( true ), wp_generate_password( 8, false, false ) ),
+            false
+        );
+    }
+}
+
 if ( ! function_exists( 've_search_upsert_index_record' ) ) {
     function ve_search_upsert_index_record( $identity ) {
         global $wpdb;
@@ -295,6 +305,7 @@ if ( ! function_exists( 've_search_upsert_index_record' ) ) {
         }
 
         delete_transient( 've_search_preloaded_catalogue_v1' );
+        ve_search_bump_index_version();
 
         return array(
             'object_id'   => $record['object_id'],
