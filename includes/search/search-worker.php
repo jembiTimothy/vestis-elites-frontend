@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Vestis Elites Search - queue worker.
@@ -277,6 +276,16 @@ if ( ! function_exists( 've_search_run_worker' ) ) {
                 break;
             }
 
+            if (
+                ! is_array( $job ) ||
+                empty( $job['id'] ) ||
+                empty( $job['claim_token'] )
+            ) {
+                $stats['errors'][] = 'The claimed queue job has no valid claim token.';
+                $stats['failed']++;
+                break;
+            }
+
             $stats['processed']++;
 
             $execution = ve_search_worker_execute_job( $job );
@@ -285,7 +294,8 @@ if ( ! function_exists( 've_search_run_worker' ) ) {
 
                 $retry_result = ve_search_queue_retry_or_fail(
                     $job['id'],
-                    $execution->get_error_message()
+                    $execution->get_error_message(),
+                    $job['claim_token']
                 );
 
                 $stats['errors'][] = array(
@@ -313,7 +323,8 @@ if ( ! function_exists( 've_search_run_worker' ) ) {
             }
 
             $completed = ve_search_queue_complete(
-                $job['id']
+                $job['id'],
+                $job['claim_token']
             );
 
             if ( is_wp_error( $completed ) ) {
@@ -337,4 +348,3 @@ if ( ! function_exists( 've_search_run_worker' ) ) {
         return $stats;
     }
 }
-￼Enter
