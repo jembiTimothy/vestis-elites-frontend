@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Vestis Elites Search - REST API.
@@ -337,4 +336,3 @@ add_action(
     'rest_api_init',
     've_search_register_api_routes'
 );
-￼Enter
