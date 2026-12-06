@@ -57,7 +57,7 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
         </style>
         <script>
         (function(){
-            const root=document.currentScript.previousElementSibling.previousElementSibling;
+            const root=document.currentScript.closest('.ve-indexed-search');
             if(!root || !root.classList.contains('ve-indexed-search')) return;
             let cfg={}; try{cfg=JSON.parse(root.getAttribute('data-ve-search')||'{}')}catch(e){}
             const form=root.querySelector('form'), input=root.querySelector('input'), clear=root.querySelector('.ve-indexed-search__clear'), suggestions=root.querySelector('.ve-indexed-search__suggestions'), results=root.querySelector('.ve-indexed-search__results');
