@@ -77,6 +77,15 @@ if ( ! function_exists( 've_search_runtime_discovery_tick' ) ) {
         $page = isset( $state['page'] ) ? max( 1, absint( $state['page'] ) ) : 1;
         if ( $source_index >= count( $sources ) ) {
             update_option( 've_search_discovery_state', array( 'source_index' => 0, 'page' => 1, 'complete' => true, 'completed_at' => time() ), false );
+
+            /*
+             * Reconcile the full content catalogue daily. Incremental save and
+             * taxonomy hooks handle normal edits; this pass repairs missed events.
+             */
+            if ( ! wp_next_scheduled( 've_search_discovery_tick' ) ) {
+                wp_schedule_single_event( time() + DAY_IN_SECONDS, 've_search_discovery_tick' );
+            }
+
             return;
         }
         $source = $sources[ $source_index ];
