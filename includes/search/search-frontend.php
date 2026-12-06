@@ -136,7 +136,7 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
             const endpoint=(name,params)=>cfg.endpoint+name+'?'+new URLSearchParams(params).toString();
             const renderLocalSuggestions=q=>{
                 const term=q.toLocaleLowerCase();
-                const words=term.split(/\\s+/).filter(Boolean);
+                const words=term.split(/\s+/).filter(Boolean);
                 const ranked=(cfg.catalogue||[]).map(item=>{
                     const title=String(item.title||'').toLocaleLowerCase();
                     const keywords=String(item.keywords||'').toLocaleLowerCase();
@@ -144,9 +144,9 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
                     let score=99;
                     if(title===term)score=0;
                     else if(title.startsWith(term))score=1;
-                    else if(words.some(word=>title.split(/\\s+/).some(token=>token.startsWith(word))))score=2;
+                    else if(words.some(word=>title.split(/\s+/).some(token=>token.startsWith(word))))score=2;
                     else if(sku.startsWith(term))score=3;
-                    else if(keywords.split(/[\\s,]+/).some(token=>token.startsWith(term)))score=4;
+                    else if(keywords.split(/[\s,]+/).some(token=>token.startsWith(term)))score=4;
                     else if(title.includes(term)||keywords.includes(term))score=5;
                     if(score===99)return null;
                     return {item,score};
