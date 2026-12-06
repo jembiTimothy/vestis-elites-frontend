@@ -21,6 +21,7 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
                     <span aria-hidden="true" class="ve-indexed-search__icon">⌕</span>
                     <input id="ve-indexed-search-input" class="ve-indexed-search__input" type="search" name="ve_search_query" value="<?php echo esc_attr( $query ); ?>" placeholder="Search products, services, journal..." autocomplete="off" minlength="2" maxlength="80">
                     <button class="ve-indexed-search__clear" type="button" aria-label="Clear search" hidden>×</button>
+                    <button class="ve-indexed-search__submit" type="submit" aria-label="Search">⌕</button>
                 </div>
                 <div class="ve-indexed-search__suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
             </form>
@@ -35,6 +36,9 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
         .ve-indexed-search__icon{font-size:28px;color:#333}
         .ve-indexed-search__input{flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;font-size:18px!important;padding:14px 0!important;color:#171717!important}
         .ve-indexed-search__clear{border:0;background:transparent;font-size:26px;cursor:pointer;color:#666}
+        .ve-indexed-search__submit{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:0;border-radius:4px;background:#1f4d3a;color:#fff;font-size:27px;line-height:1;cursor:pointer}
+        .ve-indexed-search__submit:hover,.ve-indexed-search__submit:focus{background:#173b2d}
+        .ve-indexed-search__submit:focus-visible{outline:2px solid #1f4d3a;outline-offset:3px}
         .ve-indexed-search__suggestions{position:absolute;z-index:30;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid #e4e4e4;box-shadow:0 12px 32px rgba(0,0,0,.12);border-radius:5px;max-height:65vh;overflow:auto}
         .ve-indexed-search__suggestion-group{padding:12px 16px 5px;font-size:11px;letter-spacing:2px;font-weight:700;color:#1f4d3a;text-transform:uppercase}
         .ve-indexed-search__suggestion{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#171717;text-decoration:none}
@@ -57,7 +61,8 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
         </style>
         <script>
         (function(){
-            const script=document.currentScript;\n            const root=script && script.previousElementSibling && script.previousElementSibling.previousElementSibling;
+            const script=document.currentScript;
+            const root=script && script.previousElementSibling && script.previousElementSibling.previousElementSibling;
             if(!root || !root.classList.contains('ve-indexed-search')) return;
             let cfg={}; try{cfg=JSON.parse(root.getAttribute('data-ve-search')||'{}')}catch(e){}
             const form=root.querySelector('form'), input=root.querySelector('input'), clear=root.querySelector('.ve-indexed-search__clear'), suggestions=root.querySelector('.ve-indexed-search__suggestions'), results=root.querySelector('.ve-indexed-search__results');
@@ -100,7 +105,7 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
             };
             async function fetchData(url){if(request)request.abort();request=new AbortController();const response=await fetch(url,{credentials:'same-origin',signal:request.signal,headers:{'X-Requested-With':'XMLHttpRequest'}});const data=await response.json();if(!response.ok)throw new Error(data.message||'Search is temporarily unavailable.');return data}
             async function loadResults(page=1,group=''){const q=input.value.trim();if(q.length<2)return;activePage=page;activeGroup=group;results.innerHTML='<p class="ve-indexed-search__status">Searching…</p>';suggestions.hidden=true;try{const data=await fetchData(endpoint('results',{q,page,per_page:20,...(group?{group}:{})}));renderResults(data)}catch(e){if(e.name!=='AbortError')results.textContent=e.message}}
-            input.addEventListener('input',()=>{clear.hidden=!input.value;clearTimeout(timer);const q=input.value.trim();if(q.length<2){suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';return}timer=setTimeout(async()=>{try{const data=await fetchData(endpoint('predictive',{q}));renderSuggestions(data)}catch(e){if(e.name!=='AbortError'){suggestions.hidden=true}}},250)});
+            input.addEventListener('input',()=>{clear.hidden=!input.value;clearTimeout(timer);const q=input.value.trim();if(q.length<2){suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';return}timer=setTimeout(async()=>{try{const data=await fetchData(endpoint('predictive',{q}));renderSuggestions(data)}catch(e){if(e.name!=='AbortError'){suggestions.hidden=true;results.textContent=e.message||'Search is temporarily unavailable.'}}},250)});
             input.addEventListener('focus',()=>{if(input.value.trim().length>=2)input.dispatchEvent(new Event('input'))});
             clear.addEventListener('click',()=>{input.value='';clear.hidden=true;suggestions.hidden=true;results.innerHTML='<p class="ve-indexed-search__hint">Enter at least two characters to search.</p>';input.focus()});
             form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(q.length>=2){const url=new URL(location.href);url.searchParams.set('ve_search_query',q);history.pushState({},'',url);loadResults(1,'')}});
