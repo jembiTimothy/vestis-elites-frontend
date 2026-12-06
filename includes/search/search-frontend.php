@@ -38,8 +38,7 @@ if ( ! function_exists( 've_search_get_preloaded_catalogue' ) ) {
             FROM {$table}
             WHERE status = 'published'
             AND visibility = 'public'
-            ORDER BY group_key ASC, title ASC
-            LIMIT 500",
+            ORDER BY group_key ASC, title ASC",
             ARRAY_A
         );
 
