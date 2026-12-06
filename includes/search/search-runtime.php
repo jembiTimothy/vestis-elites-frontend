@@ -169,8 +169,45 @@ if ( ! function_exists( 've_search_runtime_queue_product_terms' ) ) {
             && 'yes' === get_option( 've_search_database_ready', 'no' )
         ) {
             ve_search_queue_enqueue( $object_id, $post_type, 'upsert' );
+
+            if ( $is_product_taxonomy_change ) {
+                foreach ( array_unique( array_merge( (array) $tt_ids, (array) $old_tt_ids ) ) as $term_taxonomy_id ) {
+                    $term = get_term_by( 'term_taxonomy_id', absint( $term_taxonomy_id ), $taxonomy );
+                    if ( $term && ! is_wp_error( $term ) ) {
+                        ve_search_queue_enqueue( $term->term_id, $taxonomy, 'upsert' );
+                    }
+                }
+            }
+
             wp_schedule_single_event( time() + 10, 've_search_worker_tick' );
         }
     }
 }
 add_action( 'set_object_terms', 've_search_runtime_queue_product_terms', 30, 6 );
+
+if ( ! function_exists( 've_search_runtime_queue_product_term_change' ) ) {
+    function ve_search_runtime_queue_product_term_change( $term_id, $tt_id, $taxonomy ) {
+        if (
+            in_array( $taxonomy, array( 'product_cat', 'product_brand', 'product_tag' ), true )
+            && 'yes' === get_option( 've_search_database_ready', 'no' )
+        ) {
+            ve_search_queue_enqueue( $term_id, $taxonomy, 'upsert' );
+            wp_schedule_single_event( time() + 10, 've_search_worker_tick' );
+        }
+    }
+}
+add_action( 'created_term', 've_search_runtime_queue_product_term_change', 30, 3 );
+add_action( 'edited_term', 've_search_runtime_queue_product_term_change', 30, 3 );
+
+if ( ! function_exists( 've_search_runtime_delete_product_term' ) ) {
+    function ve_search_runtime_delete_product_term( $term_id, $tt_id, $taxonomy ) {
+        if (
+            in_array( $taxonomy, array( 'product_cat', 'product_brand', 'product_tag' ), true )
+            && 'yes' === get_option( 've_search_database_ready', 'no' )
+        ) {
+            ve_search_queue_enqueue( $term_id, $taxonomy, 'delete' );
+            wp_schedule_single_event( time() + 10, 've_search_worker_tick' );
+        }
+    }
+}
+add_action( 'delete_term', 've_search_runtime_delete_product_term', 30, 3 );
