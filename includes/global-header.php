@@ -185,7 +185,11 @@ function ve_global_header_render() {
             item.classList.remove('submenu-open');
             const button=item.querySelector(':scope > .ve-submenu-toggle');
             const panel=item.querySelector(':scope > .sub-menu');
-            if(button)button.setAttribute('aria-expanded','false');
+            if(button){
+              button.setAttribute('aria-expanded','false');
+              const link=item.querySelector(':scope > a');
+              button.setAttribute('aria-label','Expand '+(link?link.textContent.trim():'submenu'));
+            }
             if(panel){panel.style.maxHeight='0px';panel.setAttribute('aria-hidden','true');panel.inert=true;}
           });
         }
@@ -282,7 +286,11 @@ function ve_global_header_render() {
             panel.style.maxHeight='';
             panel.setAttribute('aria-hidden','false');
             panel.inert=false;
-            if(button)button.setAttribute('aria-expanded','false');
+            if(button){
+              button.setAttribute('aria-expanded','false');
+              const link=item.querySelector(':scope > a');
+              button.setAttribute('aria-label','Expand '+(link?link.textContent.trim():'submenu'));
+            }
             item.classList.remove('submenu-open');
           }else if(!item.classList.contains('submenu-open')){
             panel.style.maxHeight='0px';
