@@ -208,7 +208,10 @@ function ve_global_header_render() {
         const label=menuToggle.querySelector('.screen-reader-text');
         if(label)label.textContent=opening?'Close navigation menu':'Open navigation menu';
       };
-      menuToggle.addEventListener('click',()=>setMenuOpen(!nav.classList.contains('is-open')));
+      menuToggle.addEventListener('click',()=>{
+        if(nav.classList.contains('is-open'))closeMenu();
+        else setMenuOpen(true);
+      });
       // Independent disclosure state: opening one submenu never closes a sibling.
       const mobileMenu=()=>window.matchMedia('(max-width: 1024px)').matches;
       const updateOpenAncestorHeights=item=>{
