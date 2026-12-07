@@ -58,11 +58,10 @@ function ve_global_header_render() {
             <a class="ve-global-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Vestis Elites home">VE</a>
 
             <div class="ve-global-header__navigation">
-                <input class="ve-global-header__menu-state" type="checkbox" id="ve-global-header-menu-state" aria-label="Toggle navigation menu">
-                <label class="ve-global-header__toggle" for="ve-global-header-menu-state" aria-controls="ve-global-header-menu">
+                <button class="ve-global-header__toggle" type="button" aria-expanded="false" aria-controls="ve-global-header-menu" aria-label="Open navigation menu">
                     <span class="screen-reader-text">Open navigation menu</span>
                     <span></span><span></span><span></span>
-                </label>
+                </button>
                 <nav class="ve-global-header__nav" id="ve-global-header-menu" aria-label="Main navigation">
                     <?php
                     if ( $menu ) {
@@ -89,7 +88,7 @@ function ve_global_header_render() {
     .ve-global-header__search input{width:100%;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#171717!important;font-size:13px!important;padding:8px 0!important}
     .ve-global-header__search button{border:0;background:transparent;color:#222;font-size:24px;line-height:1;cursor:pointer;padding:2px}
     .ve-global-header__brand{justify-self:center;color:#111!important;text-decoration:none!important;font-family:Georgia,serif;font-size:31px;font-weight:600;letter-spacing:3px;line-height:1}
-    .ve-global-header__navigation{justify-self:end;display:flex;align-items:center}
+    .ve-global-header__navigation{position:relative;justify-self:end;display:flex;align-items:center}
     .ve-global-header__nav .ve-global-header__menu{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.6vw,25px);list-style:none;margin:0;padding:0}
     .ve-global-header__menu li{position:relative;list-style:none}
     .ve-global-header__menu a{display:block;color:#171717;text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.04em;padding:12px 0}
@@ -97,7 +96,6 @@ function ve_global_header_render() {
     .ve-global-header__menu .sub-menu{display:none;position:absolute;top:100%;left:0;z-index:1001;min-width:220px;margin:0;padding:8px 16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 12px 28px rgba(0,0,0,.09)}
     .ve-global-header__menu li:hover>.sub-menu,.ve-global-header__menu li:focus-within>.sub-menu{display:block}
     .ve-global-header__menu .sub-menu .sub-menu{top:0;left:100%}
-    .ve-global-header__menu-state{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .ve-global-header__toggle{display:none}
     .ve-global-header__suggestions{position:absolute;top:calc(100% + 7px);left:0;width:min(420px,90vw);max-height:60vh;overflow:auto;background:#fff;border:1px solid #e6e6e6;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:1100}
     .ve-global-header__suggestion-heading{padding:10px 13px 4px;color:#1f4d3a;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
@@ -109,8 +107,7 @@ function ve_global_header_render() {
       .ve-global-header__search input{font-size:12px!important}
       .ve-global-header__brand{font-size:28px}
       .ve-global-header__toggle{display:flex!important;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important;outline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-      .ve-global-header__menu-state:checked ~ .ve-global-header__nav{display:block}
-      .ve-global-header__menu-state:focus-visible + .ve-global-header__toggle{outline:2px solid #1f4d3a;outline-offset:3px}
+      .ve-global-header__toggle:focus-visible{outline:2px solid #1f4d3a;outline-offset:3px}
       .ve-global-header__toggle:focus,.ve-global-header__toggle:active,.ve-global-header__toggle:hover{background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important}
       .ve-global-header__toggle span:not(.screen-reader-text){pointer-events:none}
       .ve-global-header__toggle span:not(.screen-reader-text){display:block;width:22px;height:1px;background:#171717}
@@ -139,6 +136,32 @@ function ve_global_header_render() {
       const input=root.querySelector('#ve-global-search-input');
       const suggestions=root.querySelector('.ve-global-header__suggestions');
       const form=root.querySelector('.ve-global-header__search');
+      const menuToggle=root.querySelector('.ve-global-header__toggle');
+      const nav=root.querySelector('#ve-global-header-menu');
+      const closeMenu=()=>{
+        nav.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded','false');
+        menuToggle.setAttribute('aria-label','Open navigation menu');
+        const label=menuToggle.querySelector('.screen-reader-text');
+        if(label)label.textContent='Open navigation menu';
+      };
+      menuToggle.addEventListener('click',()=>{
+        const opening=!nav.classList.contains('is-open');
+        nav.classList.toggle('is-open',opening);
+        menuToggle.setAttribute('aria-expanded',String(opening));
+        menuToggle.setAttribute('aria-label',opening?'Close navigation menu':'Open navigation menu');
+        const label=menuToggle.querySelector('.screen-reader-text');
+        if(label)label.textContent=opening?'Close navigation menu':'Open navigation menu';
+      });
+      document.addEventListener('click',event=>{
+        if(!root.contains(event.target))closeMenu();
+      });
+      nav.addEventListener('click',event=>{
+        if(event.target.closest('a'))closeMenu();
+      });
+      document.addEventListener('keydown',event=>{
+        if(event.key==='Escape')closeMenu();
+      });
       const escapeHtml=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       input.addEventListener('input',function(){
         const term=input.value.trim().toLocaleLowerCase();
