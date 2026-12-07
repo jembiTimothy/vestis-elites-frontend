@@ -43,7 +43,8 @@ const fixture = `\n<base href="https://vestiselites.test/">
 </div>`;
 
 async function loadHeader(page, width) {
-  await page.route('https://vestiselites.test/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: fixture }));\n  await page.setViewportSize({ width, height: 900 });
+  await page.route('https://vestiselites.test/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: fixture }));
+  await page.setViewportSize({ width, height: 900 });
   await page.setContent(fixture);
   await page.addStyleTag({ content: css });
   await page.evaluate(() => {
