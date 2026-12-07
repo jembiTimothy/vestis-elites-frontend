@@ -224,7 +224,7 @@ if ( ! function_exists( 've_search_route_astra_search_form' ) ) {
         $form = preg_replace_callback(
             '/<form\\b[^>]*>/i',
             function ( $matches ) use ( $search_url ) {
-                $tag = preg_replace( '/\\saction\\s*=\\s*(["\\']).*?\\1/i', '', $matches[0] );
+                $tag = preg_replace( '/\\saction\\s*=\\s*"[^"]*"/i', '', $matches[0] );
                 $tag = rtrim( substr( $tag, 0, -1 ) );
 
                 return $tag . ' action="' . esc_url( $search_url ) . '">';
@@ -234,14 +234,14 @@ if ( ! function_exists( 've_search_route_astra_search_form' ) ) {
         );
 
         $form = preg_replace(
-            '/(\\bname\\s*=\\s*)(["\\'])s\\2/i',
+            '/(\\bname\\s*=\\s*)"s"/i',
             '$1"ve_search_query"',
             $form,
             1
         );
 
         $form = preg_replace(
-            '/\\bplaceholder\\s*=\\s*(["\\']).*?\\1/i',
+            '/\\bplaceholder\\s*=\\s*"[^"]*"/i',
             'placeholder="Search the website"',
             $form,
             1
