@@ -20,7 +20,7 @@ concurrency:
 jobs:
   php-validation:
     name: PHP syntax validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
@@ -34,7 +34,7 @@ jobs:
 
   frontend-static:
     name: JavaScript and CSS validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -50,7 +50,7 @@ jobs:
 
   browser-interaction:
     name: Chromium responsive and interaction tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
