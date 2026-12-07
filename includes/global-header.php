@@ -140,7 +140,14 @@ function ve_global_header_render() {
       .ve-global-header__menu>li>a{display:block;width:100%;padding:11px 42px 11px 2px;border:0;font-family:inherit;font-size:12px;font-weight:500;line-height:1.45;letter-spacing:.085em;text-transform:uppercase;color:#20201d}
       .ve-global-header__menu li.menu-item-has-children{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;cursor:pointer}
       .ve-global-header__menu li.menu-item-has-children>a{grid-column:1;grid-row:1}
-      .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:40px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#1f4d3a;cursor:pointer}
+      .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:40px;height:42px;display:flex;align-items:center;justify-content:center;appearance:none;-webkit-appearance:none;border:0;background:transparent;color:#1f4d3a;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+      .ve-global-header__menu a,
+      .ve-global-header__menu li,
+      .ve-global-header__menu .ve-submenu-toggle{-webkit-tap-highlight-color:transparent}
+      .ve-global-header__menu a:active,
+      .ve-global-header__menu .ve-submenu-toggle:active{background:transparent!important;outline:none}
+      .ve-global-header__menu a:focus:not(:focus-visible),
+      .ve-global-header__menu .ve-submenu-toggle:focus:not(:focus-visible){outline:none;box-shadow:none}
       .ve-global-header__menu .ve-submenu-toggle:focus-visible{outline:1px solid #1f4d3a;outline-offset:-4px}
       .ve-global-header__menu .ve-submenu-toggle::before{content:"";display:block;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s cubic-bezier(.22,1,.36,1)}
       .ve-global-header__menu .ve-submenu-toggle[aria-expanded="true"]::before{transform:rotate(225deg) translate(-1px,-1px)}
@@ -243,9 +250,13 @@ function ve_global_header_render() {
         });
         item.appendChild(button);
         item.addEventListener('click',event=>{
-          if(!mobileMenu()||event.target.closest('.sub-menu'))return;
-          if(event.target.closest('a')===link)event.preventDefault();
-          if(event.target.closest('a')===link||event.target===item)toggleSubmenu(item,button,link,submenu);
+          if(!mobileMenu())return;
+          // A nested item's own link must still toggle even though it sits
+          // inside an ancestor .sub-menu. Only this item's direct row/link
+          // controls this item's disclosure state.
+          const clickedLink=event.target.closest('a');
+          if(clickedLink===link)event.preventDefault();
+          if(clickedLink===link||event.target===item)toggleSubmenu(item,button,link,submenu);
         });
       });
       document.addEventListener('click',event=>{
