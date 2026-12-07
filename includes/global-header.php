@@ -70,7 +70,7 @@ function ve_global_header_render() {
                     <input id="ve-global-search-input" type="search" name="ve_search_query" placeholder="Search the website" autocomplete="off" maxlength="80">
                     <button type="submit" aria-label="Submit search">⌕</button>
                 </form>
-                <div class="ve-global-header__suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
+                <div class="ve-global-header__suggestions" role="group" aria-label="Search suggestions" hidden></div>
             </div>
 
             <a class="ve-global-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Vestis Elites home">VE</a>
@@ -180,13 +180,15 @@ function ve_global_header_render() {
       const menuToggle=root.querySelector('.ve-global-header__toggle');
       const nav=root.querySelector('#ve-global-header-menu');
       const closeMenu=()=>{
-        nav.querySelectorAll('li.menu-item-has-children.submenu-open').forEach(item=>{
-          item.classList.remove('submenu-open');
-          const button=item.querySelector(':scope > .ve-submenu-toggle');
-          const panel=item.querySelector(':scope > .sub-menu');
-          if(button)button.setAttribute('aria-expanded','false');
-          if(panel){panel.style.maxHeight='0px';panel.setAttribute('aria-hidden','true');panel.inert=true;}
-        });
+        if(mobileMenu()){
+          nav.querySelectorAll('li.menu-item-has-children.submenu-open').forEach(item=>{
+            item.classList.remove('submenu-open');
+            const button=item.querySelector(':scope > .ve-submenu-toggle');
+            const panel=item.querySelector(':scope > .sub-menu');
+            if(button)button.setAttribute('aria-expanded','false');
+            if(panel){panel.style.maxHeight='0px';panel.setAttribute('aria-hidden','true');panel.inert=true;}
+          });
+        }
         nav.classList.remove('is-open');
         document.body.classList.remove('ve-menu-open');
         menuToggle.setAttribute('aria-expanded','false');
