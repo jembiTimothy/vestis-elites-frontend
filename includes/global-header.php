@@ -132,7 +132,7 @@ function ve_global_header_render() {
       .ve-global-header__toggle span:not(.screen-reader-text){display:block;width:22px;height:1px;background:#171717}
       /* Compact luxury dropdown: anchored below the header, never a side drawer. */
       .ve-global-header__navigation{position:static}
-      .ve-global-header__nav{display:block;position:absolute;top:100%;left:4%;right:4%;width:auto;max-height:min(66vh,520px);height:auto;padding:10px 22px 16px;background:#fff!important;opacity:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #ecebe6;box-shadow:0 16px 34px rgba(0,0,0,.10);z-index:100000;transform:translateY(-7px);visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+      .ve-global-header__nav{display:block;position:absolute;top:100%;left:4%;right:4%;width:auto;max-height:min(66vh,520px);height:auto;padding:10px 22px 16px;background:#fff!important;opacity:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid #ecebe6;box-shadow:0 16px 34px rgba(0,0,0,.10);z-index:100000;transform:translateY(-7px);visibility:hidden;pointer-events:none;transition:opacity .22s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1),visibility .22s ease}
       .ve-global-header__nav.is-open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto}
       .ve-global-header__nav .ve-global-header__menu{display:block;margin:0;padding:0}
       .ve-global-header__menu>li{display:block;border-bottom:1px solid #efeee9}
@@ -142,10 +142,10 @@ function ve_global_header_render() {
       .ve-global-header__menu li.menu-item-has-children>a{grid-column:1;grid-row:1}
       .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:40px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#1f4d3a;cursor:pointer}
       .ve-global-header__menu .ve-submenu-toggle:focus-visible{outline:1px solid #1f4d3a;outline-offset:-4px}
-      .ve-global-header__menu .ve-submenu-toggle::before{content:"";display:block;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
+      .ve-global-header__menu .ve-submenu-toggle::before{content:"";display:block;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s cubic-bezier(.22,1,.36,1)}
       .ve-global-header__menu .ve-submenu-toggle[aria-expanded="true"]::before{transform:rotate(225deg) translate(-1px,-1px)}
-      .ve-global-header__menu .sub-menu{display:none;position:static;grid-column:1/-1;min-width:0;margin:0;padding:0 0 8px 14px;background:transparent;border:0;box-shadow:none}
-      .ve-global-header__menu li.submenu-open>.sub-menu{display:block}
+      .ve-global-header__menu .sub-menu{display:block;position:static;grid-column:1/-1;min-width:0;max-height:0;margin:0;padding:0 0 0 14px;overflow:hidden;opacity:0;background:transparent;border:0;box-shadow:none;transition:max-height .24s cubic-bezier(.22,1,.36,1),opacity .24s ease,padding .24s ease}
+      .ve-global-header__menu li.submenu-open>.sub-menu{max-height:1200px;padding-bottom:8px;opacity:1}
       .ve-global-header__menu .sub-menu li{display:block}
       .ve-global-header__menu .sub-menu a{padding:10px 0;font-size:13px;font-weight:400;line-height:1.55;letter-spacing:.025em;text-transform:none;color:#45443f}
       .ve-global-header__menu .sub-menu .sub-menu{padding-left:13px}
@@ -189,44 +189,76 @@ function ve_global_header_render() {
         if(label)label.textContent=opening?'Close navigation menu':'Open navigation menu';
       };
       menuToggle.addEventListener('click',()=>setMenuOpen(!nav.classList.contains('is-open')));
-      // Whole parent row and its chevron both disclose the existing WordPress submenu.
+      // Independent disclosure state: opening one submenu never closes a sibling.
+      const mobileMenu=()=>window.matchMedia('(max-width: 900px)').matches;
+      const updateOpenAncestorHeights=item=>{
+        let ancestor=item.parentElement.closest('li.menu-item-has-children');
+        while(ancestor){
+          if(ancestor.classList.contains('submenu-open')){
+            const panel=ancestor.querySelector(':scope > .sub-menu');
+            if(panel)panel.style.maxHeight=panel.scrollHeight+'px';
+          }
+          ancestor=ancestor.parentElement.closest('li.menu-item-has-children');
+        }
+      };
+      const resetDescendantSubmenus=item=>{
+        item.querySelectorAll('li.menu-item-has-children.submenu-open').forEach(child=>{
+          child.classList.remove('submenu-open');
+          const childButton=child.querySelector(':scope > .ve-submenu-toggle');
+          const childPanel=child.querySelector(':scope > .sub-menu');
+          if(childButton){
+            childButton.setAttribute('aria-expanded','false');
+            const childLink=child.querySelector(':scope > a');
+            childButton.setAttribute('aria-label','Expand '+(childLink?childLink.textContent.trim():'submenu'));
+          }
+          if(childPanel)childPanel.style.maxHeight='0px';
+        });
+      };
+      const toggleSubmenu=(item,button,link,submenu)=>{
+        const opening=!item.classList.contains('submenu-open');
+        if(!opening)resetDescendantSubmenus(item);
+        item.classList.toggle('submenu-open',opening);
+        button.setAttribute('aria-expanded',String(opening));
+        button.setAttribute('aria-label',(opening?'Collapse ':'Expand ')+link.textContent.trim());
+        submenu.style.maxHeight=opening?submenu.scrollHeight+'px':'0px';
+        updateOpenAncestorHeights(item);
+      };
       nav.querySelectorAll('li.menu-item-has-children').forEach((item,index)=>{
         const submenu=item.querySelector(':scope > .sub-menu');
         const link=item.querySelector(':scope > a');
         if(!submenu||!link)return;
         const id='ve-submenu-'+index;
         submenu.id=id;
+        submenu.style.maxHeight='0px';
         const button=document.createElement('button');
         button.type='button';
         button.className='ve-submenu-toggle';
         button.setAttribute('aria-expanded','false');
         button.setAttribute('aria-controls',id);
         button.setAttribute('aria-label','Expand '+link.textContent.trim());
-        const toggleSubmenu=()=>{
-          const expanded=button.getAttribute('aria-expanded')==='true';
-          button.setAttribute('aria-expanded',String(!expanded));
-          button.setAttribute('aria-label',(expanded?'Expand ':'Collapse ')+link.textContent.trim());
-          item.classList.toggle('submenu-open',!expanded);
-        };
-        button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();toggleSubmenu();});
+        button.addEventListener('click',event=>{
+          event.preventDefault();
+          event.stopPropagation();
+          toggleSubmenu(item,button,link,submenu);
+        });
         item.appendChild(button);
         item.addEventListener('click',event=>{
-          if(!window.matchMedia('(max-width: 900px)').matches)return;
-          if(event.target.closest('.sub-menu'))return;
+          if(!mobileMenu()||event.target.closest('.sub-menu'))return;
           if(event.target.closest('a')===link)event.preventDefault();
-          if(event.target.closest('a')===link||event.target===item||event.target.closest('.ve-submenu-toggle'))toggleSubmenu();
+          if(event.target.closest('a')===link||event.target===item)toggleSubmenu(item,button,link,submenu);
         });
       });
       document.addEventListener('click',event=>{
         if(!root.contains(event.target))closeMenu();
       });
       nav.addEventListener('click',event=>{
-        // Parent links are disclosure controls on mobile, not navigation:
-        // keep the main dropdown open while their submenu expands.
-        const parentItem=event.target.closest('li.menu-item-has-children');
-        if(parentItem && window.matchMedia('(max-width: 900px)').matches)return;
         if(event.target.closest('.ve-submenu-toggle'))return;
-        if(event.target.closest('a')){closeMenu();setMenuOpen(false);}
+        const link=event.target.closest('a');
+        if(!link)return;
+        const item=link.parentElement;
+        // Only a top-level parent link acts as a disclosure control on mobile.
+        if(mobileMenu() && item && item.matches('li.menu-item-has-children') && link.parentElement===item)return;
+        closeMenu();
       });
       document.addEventListener('keydown',event=>{
         if(event.key==='Escape'){closeMenu();setMenuOpen(false);}
