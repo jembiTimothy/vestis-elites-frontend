@@ -322,13 +322,13 @@ function vestis_elites_homepage() {
 				id="ve-hero-title"
 				class="ve-hero-content__title"
 			>
+				Bespoke Menswear.<br>
 				Personal Presentation.<br>
-				Lifestyle.<br>
-				Bespoke.
+				Considered.
 			</h1>
 
 			<p class="ve-hero-content__supporting">
-				Bespoke clothing and personal presentation designed around you.
+				Bespoke clothing and considered personal presentation services, shaped around the way you live.
 			</p>
 
 			<div class="ve-hero-content__actions">
@@ -1282,14 +1282,13 @@ data-checkout-url="<?php echo esc_url( wc_get_checkout_url() ); ?>"
 						class="ve-consultation__title"
 						id="ve-consultation-title"
 					>
-						Let's Talk About Your Next Event.
+						A More Considered Approach to Personal Presentation.
 					</h2>
 
 					<p class="ve-consultation__description">
-						Your next event deserves more than an ordinary outfit.
-						Tell us where you're going, how you want to look, and
-						the impression you want to make. Together, we'll create
-						a bespoke piece tailored to you and the occasion.
+						From bespoke clothing to grooming and wardrobe support, we begin
+						with your needs, your lifestyle and the impression you want to make.
+						Tell us what you are looking for and we will guide the next step.
 					</p>
 
 					<a
