@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 const css = await readFile('.validation/global-header.css', 'utf8');
 const js = await readFile('.validation/global-header.js', 'utf8');
 
-const fixture = `
+const fixture = `\n<base href="https://vestiselites.test/">
 <div id="masthead">
   <header class="ve-global-header" data-ve-global-header>
     <div class="ve-global-header__inner">
@@ -43,7 +43,7 @@ const fixture = `
 </div>`;
 
 async function loadHeader(page, width) {
-  await page.setViewportSize({ width, height: 900 });
+  await page.route('https://vestiselites.test/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: fixture }));\n  await page.setViewportSize({ width, height: 900 });
   await page.setContent(fixture);
   await page.addStyleTag({ content: css });
   await page.evaluate(() => {
