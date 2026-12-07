@@ -21,30 +21,25 @@ function ve_global_header_setup() {
 add_action( 'wp', 've_global_header_setup', 20 );
 
 /**
- * Render the sitewide search, centred VE mark and existing primary menu.
+ * Render the sitewide search, centred VE mark and the existing VE menu.
  */
 function ve_global_header_render() {
     $catalogue = function_exists( 've_search_get_preloaded_catalogue' )
         ? ve_search_get_preloaded_catalogue()
         : array();
 
-    $menu_args = array(
-        'container'  => false,
-        'menu_class' => 've-global-header__menu',
-        'fallback_cb'=> false,
-        'depth'      => 3,
-        'echo'       => false,
+    // Retrieve the exact existing WordPress menu by its menu ID.
+    // Do not depend on Astra's primary/mobile theme-location assignments.
+    $menu = wp_nav_menu(
+        array(
+            'menu'        => 304,
+            'container'   => false,
+            'menu_class'  => 've-global-header__menu',
+            'fallback_cb' => false,
+            'depth'       => 3,
+            'echo'        => false,
+        )
     );
-
-    // Prefer the desktop primary menu; use the registered mobile menu
-    // location as a fallback when staging has no primary assignment.
-    $menu_args['theme_location'] = 'primary';
-    $menu = wp_nav_menu( $menu_args );
-
-    if ( ! is_string( $menu ) || '' === trim( $menu ) ) {
-        $menu_args['theme_location'] = 'mobile_menu';
-        $menu = wp_nav_menu( $menu_args );
-    }
 
     $search_url = home_url( '/search/' );
     ?>
@@ -63,10 +58,11 @@ function ve_global_header_render() {
             <a class="ve-global-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Vestis Elites home">VE</a>
 
             <div class="ve-global-header__navigation">
-                <button class="ve-global-header__toggle" type="button" aria-expanded="false" aria-controls="ve-global-header-menu">
+                <input class="ve-global-header__menu-state" type="checkbox" id="ve-global-header-menu-state" aria-label="Toggle navigation menu">
+                <label class="ve-global-header__toggle" for="ve-global-header-menu-state" aria-controls="ve-global-header-menu">
                     <span class="screen-reader-text">Open navigation menu</span>
                     <span></span><span></span><span></span>
-                </button>
+                </label>
                 <nav class="ve-global-header__nav" id="ve-global-header-menu" aria-label="Main navigation">
                     <?php
                     if ( $menu ) {
@@ -101,7 +97,7 @@ function ve_global_header_render() {
     .ve-global-header__menu .sub-menu{display:none;position:absolute;top:100%;left:0;z-index:1001;min-width:220px;margin:0;padding:8px 16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 12px 28px rgba(0,0,0,.09)}
     .ve-global-header__menu li:hover>.sub-menu,.ve-global-header__menu li:focus-within>.sub-menu{display:block}
     .ve-global-header__menu .sub-menu .sub-menu{top:0;left:100%}
-    .ve-global-header__toggle{display:none}
+    .ve-global-header__menu-state{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}\n    .ve-global-header__toggle{display:none}
     .ve-global-header__suggestions{position:absolute;top:calc(100% + 7px);left:0;width:min(420px,90vw);max-height:60vh;overflow:auto;background:#fff;border:1px solid #e6e6e6;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:1100}
     .ve-global-header__suggestion-heading{padding:10px 13px 4px;color:#1f4d3a;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
     .ve-global-header__suggestion{display:block;padding:9px 13px;color:#171717!important;text-decoration:none!important;font-size:13px}
@@ -111,7 +107,7 @@ function ve_global_header_render() {
       .ve-global-header__search{height:40px;max-width:100%;gap:6px;padding:0 9px}
       .ve-global-header__search input{font-size:12px!important}
       .ve-global-header__brand{font-size:28px}
-      .ve-global-header__toggle{display:flex!important;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important;outline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+      .ve-global-header__toggle{display:flex!important;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important;outline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}\n      .ve-global-header__menu-state:checked ~ .ve-global-header__nav{display:block}\n      .ve-global-header__menu-state:focus-visible + .ve-global-header__toggle{outline:2px solid #1f4d3a;outline-offset:3px}
       .ve-global-header__toggle:focus,.ve-global-header__toggle:active,.ve-global-header__toggle:hover{background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important}
       .ve-global-header__toggle span:not(.screen-reader-text){pointer-events:none}
       .ve-global-header__toggle span:not(.screen-reader-text){display:block;width:22px;height:1px;background:#171717}
@@ -139,8 +135,6 @@ function ve_global_header_render() {
       const catalogue=<?php echo wp_json_encode( $catalogue ); ?>;
       const input=root.querySelector('#ve-global-search-input');
       const suggestions=root.querySelector('.ve-global-header__suggestions');
-      const toggle=root.querySelector('.ve-global-header__toggle');
-      const nav=root.querySelector('.ve-global-header__nav');
       const form=root.querySelector('.ve-global-header__search');
       const escapeHtml=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       input.addEventListener('input',function(){
@@ -179,20 +173,11 @@ function ve_global_header_render() {
         const query=input.value.trim();
         if(!query){event.preventDefault();input.focus()}
       });
-      if(toggle && nav){
-        toggle.addEventListener('click',function(event){
-          event.preventDefault();
-          event.stopPropagation();
-          const open=toggle.getAttribute('aria-expanded')==='true';
-          toggle.setAttribute('aria-expanded',String(!open));
-          nav.classList.toggle('is-open',!open);
-        });
-      }
       document.addEventListener('click',event=>{
         if(!root.contains(event.target))suggestions.hidden=true;
       });
       document.addEventListener('keydown',event=>{
-        if(event.key==='Escape'){suggestions.hidden=true;nav.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}
+        if(event.key==='Escape'){suggestions.hidden=true;}
       });
     })();
     </script>
