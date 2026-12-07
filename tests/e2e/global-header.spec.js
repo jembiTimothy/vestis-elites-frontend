@@ -89,7 +89,7 @@ test('mobile navigation supports independent nested disclosures and resets desce
   await servicesChevron.click();
   await expect(services.locator(':scope > .sub-menu')).toHaveAttribute('aria-hidden', 'false');
 
-  const grooming = services.locator('.sub-menu > li').filter({ has: page.getByRole('link', { name: 'The Grooming Suite' }) });
+  const grooming = services.locator('.sub-menu > li').filter({ hasText: 'The Grooming Suite' });
   const groomingChevron = grooming.locator(':scope > .ve-submenu-toggle');
   await groomingChevron.click();
   await expect(grooming.locator(':scope > .sub-menu')).toHaveAttribute('aria-hidden', 'false');
