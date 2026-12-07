@@ -140,14 +140,14 @@ function ve_global_header_render() {
       .ve-global-header__menu>li>a{display:block;width:100%;padding:11px 42px 11px 2px;border:0;font-family:inherit;font-size:12px;font-weight:500;line-height:1.45;letter-spacing:.085em;text-transform:uppercase;color:#20201d}
       .ve-global-header__menu li.menu-item-has-children{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;cursor:pointer}
       .ve-global-header__menu li.menu-item-has-children>a{grid-column:1;grid-row:1}
-      .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:34px;height:38px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#1f4d3a;cursor:pointer}
+      .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:40px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#1f4d3a;cursor:pointer}
       .ve-global-header__menu .ve-submenu-toggle:focus-visible{outline:1px solid #1f4d3a;outline-offset:-4px}
-      .ve-global-header__menu .ve-submenu-toggle::before{content:"";width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
+      .ve-global-header__menu .ve-submenu-toggle::before{content:"";display:block;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
       .ve-global-header__menu .ve-submenu-toggle[aria-expanded="true"]::before{transform:rotate(225deg) translate(-1px,-1px)}
       .ve-global-header__menu .sub-menu{display:none;position:static;grid-column:1/-1;min-width:0;margin:0;padding:0 0 8px 14px;background:transparent;border:0;box-shadow:none}
       .ve-global-header__menu li.submenu-open>.sub-menu{display:block}
       .ve-global-header__menu .sub-menu li{display:block}
-      .ve-global-header__menu .sub-menu a{padding:8px 0;font-size:11px;font-weight:400;letter-spacing:.045em;text-transform:none;color:#5a5953}
+      .ve-global-header__menu .sub-menu a{padding:10px 0;font-size:13px;font-weight:400;line-height:1.55;letter-spacing:.025em;text-transform:none;color:#45443f}
       .ve-global-header__menu .sub-menu .sub-menu{padding-left:13px}
       .ve-global-header__nav::before{content:"VESTIS ELITES";display:block;margin:0 0 5px;padding:5px 2px 9px;color:#1f4d3a;font-family:Georgia,serif;font-size:10px;font-weight:600;letter-spacing:2px}
       body.ve-menu-open{overflow:hidden}
@@ -221,6 +221,11 @@ function ve_global_header_render() {
         if(!root.contains(event.target))closeMenu();
       });
       nav.addEventListener('click',event=>{
+        // Parent links are disclosure controls on mobile, not navigation:
+        // keep the main dropdown open while their submenu expands.
+        const parentItem=event.target.closest('li.menu-item-has-children');
+        if(parentItem && window.matchMedia('(max-width: 900px)').matches)return;
+        if(event.target.closest('.ve-submenu-toggle'))return;
         if(event.target.closest('a')){closeMenu();setMenuOpen(false);}
       });
       document.addEventListener('keydown',event=>{
