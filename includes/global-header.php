@@ -129,12 +129,25 @@ function ve_global_header_render() {
       .ve-global-header__toggle:focus,.ve-global-header__toggle:active,.ve-global-header__toggle:hover{background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important}
       .ve-global-header__toggle span:not(.screen-reader-text){pointer-events:none}
       .ve-global-header__toggle span:not(.screen-reader-text){display:block;width:22px;height:1px;background:#171717}
-      .ve-global-header__nav{display:none;position:absolute;top:100%;left:0;right:0;width:100%;padding:10px 5% 22px;background:#fff;border-top:1px solid #eee;box-shadow:0 12px 24px rgba(0,0,0,.08)}
-      .ve-global-header__nav.is-open{display:block}
-      .ve-global-header__nav .ve-global-header__menu{display:block}
-      .ve-global-header__menu a{padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
-      .ve-global-header__menu .sub-menu{display:block;position:static;min-width:0;padding:0 0 0 16px;border:0;box-shadow:none}
-      .ve-global-header__menu .sub-menu a{font-size:12px}
+      /* Astra-style mobile off-canvas navigation with expandable submenus. */
+      .ve-global-header__nav{display:block;position:fixed;top:var(--wp-admin--admin-bar--height,0px);right:0;bottom:0;left:auto;width:min(380px,88vw);height:calc(100dvh - var(--wp-admin--admin-bar--height,0px));padding:22px 24px 32px;background:#fff!important;opacity:1!important;overflow-y:auto;overscroll-behavior:contain;border-left:1px solid #e9e9e9;box-shadow:-14px 0 36px rgba(0,0,0,.12);z-index:100000;transform:translateX(105%);visibility:hidden;transition:transform .28s ease,visibility .28s ease}
+      .ve-global-header__nav.is-open{transform:translateX(0);visibility:visible}
+      .ve-global-header__nav .ve-global-header__menu{display:block;margin:0;padding:0}
+      .ve-global-header__menu>li{display:block;border-bottom:1px solid #ededed}
+      .ve-global-header__menu a{display:block;padding:15px 38px 15px 0;border:0;font-size:14px;line-height:1.45}
+      .ve-global-header__menu li.menu-item-has-children{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center}
+      .ve-global-header__menu li.menu-item-has-children>a{grid-column:1;grid-row:1}
+      .ve-global-header__menu .ve-submenu-toggle{grid-column:2;grid-row:1;width:34px;height:42px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#171717;font-size:19px;cursor:pointer}
+      .ve-global-header__menu .ve-submenu-toggle:focus-visible{outline:2px solid #1f4d3a;outline-offset:-3px}
+      .ve-global-header__menu .ve-submenu-toggle::before{content:"+"}
+      .ve-global-header__menu .ve-submenu-toggle[aria-expanded="true"]::before{content:"−"}
+      .ve-global-header__menu .sub-menu{display:none;position:static;grid-column:1/-1;min-width:0;margin:0;padding:0 0 8px 16px;background:transparent;border:0;box-shadow:none}
+      .ve-global-header__menu li.submenu-open>.sub-menu{display:block}
+      .ve-global-header__menu .sub-menu li{display:block}
+      .ve-global-header__menu .sub-menu a{padding:10px 0;font-size:13px;color:#454545}
+      .ve-global-header__menu .sub-menu .sub-menu{padding-left:14px}
+      .ve-global-header__nav::before{content:"MENU";display:block;margin:0 0 15px;color:#1f4d3a;font-size:10px;font-weight:700;letter-spacing:2px}
+      body.ve-menu-open{overflow:hidden}
     }
     @media(max-width:480px){
       .ve-global-header__inner{min-height:70px;gap:8px}
@@ -163,22 +176,44 @@ function ve_global_header_render() {
         const label=menuToggle.querySelector('.screen-reader-text');
         if(label)label.textContent='Open navigation menu';
       };
-      menuToggle.addEventListener('click',()=>{
-        const opening=!nav.classList.contains('is-open');
+      const setMenuOpen=opening=>{
         nav.classList.toggle('is-open',opening);
+        document.body.classList.toggle('ve-menu-open',opening);
         menuToggle.setAttribute('aria-expanded',String(opening));
         menuToggle.setAttribute('aria-label',opening?'Close navigation menu':'Open navigation menu');
         const label=menuToggle.querySelector('.screen-reader-text');
         if(label)label.textContent=opening?'Close navigation menu':'Open navigation menu';
+      };
+      menuToggle.addEventListener('click',()=>setMenuOpen(!nav.classList.contains('is-open')));
+      // Add Astra-like disclosure controls to existing WordPress menu branches.
+      nav.querySelectorAll('li.menu-item-has-children').forEach((item,index)=>{
+        const submenu=item.querySelector(':scope > .sub-menu');
+        const link=item.querySelector(':scope > a');
+        if(!submenu||!link)return;
+        const id='ve-submenu-'+index;
+        submenu.id=id;
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='ve-submenu-toggle';
+        button.setAttribute('aria-expanded','false');
+        button.setAttribute('aria-controls',id);
+        button.setAttribute('aria-label','Expand '+link.textContent.trim());
+        button.addEventListener('click',()=>{
+          const expanded=button.getAttribute('aria-expanded')==='true';
+          button.setAttribute('aria-expanded',String(!expanded));
+          button.setAttribute('aria-label',(expanded?'Expand ':'Collapse ')+link.textContent.trim());
+          item.classList.toggle('submenu-open',!expanded);
+        });
+        item.appendChild(button);
       });
       document.addEventListener('click',event=>{
         if(!root.contains(event.target))closeMenu();
       });
       nav.addEventListener('click',event=>{
-        if(event.target.closest('a'))closeMenu();
+        if(event.target.closest('a')){closeMenu();setMenuOpen(false);}
       });
       document.addEventListener('keydown',event=>{
-        if(event.key==='Escape')closeMenu();
+        if(event.key==='Escape'){closeMenu();setMenuOpen(false);}
       });
       const escapeHtml=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
       input.addEventListener('input',function(){
