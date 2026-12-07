@@ -70,7 +70,7 @@ function ve_global_header_render() {
                     <input id="ve-global-search-input" type="search" name="ve_search_query" placeholder="Search the website" autocomplete="off" maxlength="80">
                     <button type="submit" aria-label="Submit search">⌕</button>
                 </form>
-                <div class="ve-global-header__suggestions" role="group" aria-label="Search suggestions" hidden></div>
+                <div class="ve-global-header__suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
             </div>
 
             <a class="ve-global-header__brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Vestis Elites home">VE</a>
