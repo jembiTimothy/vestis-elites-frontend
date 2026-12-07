@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-quality-${{ github.workflow }}-${{ github.ref }}
+  group: frontend-quality-\${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,8 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
       - name: Check PHP syntax
@@ -41,14 +40,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install validation tools
-        run: npm install --no-save eslint@9.39.1 @eslint/js@9.39.1 globals@16.5.0 stylelint@16.25.0 stylelint-config-standard@39.0.1
+          cache: npm
+      - run: npm install --no-audit --no-fund
       - name: Extract inline header assets
-        run: node scripts/extract-inline-assets.mjs
+        run: npm run extract:header
       - name: Lint header JavaScript
-        run: npx eslint .validation/global-header.js
+        run: npm run lint:js
       - name: Lint header CSS
-        run: npx stylelint .validation/global-header.css
+        run: npm run lint:css
 
   browser-interaction:
     name: Chromium responsive and interaction tests
@@ -58,11 +57,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install browser test tools
-        run: npm install --no-save @playwright/test@1.57.0
+          cache: npm
+      - run: npm install --no-audit --no-fund
       - name: Extract inline header assets
-        run: node scripts/extract-inline-assets.mjs
+        run: npm run extract:header
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run responsive and interaction tests
-        run: npx playwright test
+        run: npm run test:e2e
