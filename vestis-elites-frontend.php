@@ -29,6 +29,14 @@ require_once __DIR__ . '/includes/search/search-frontend.php';
 
 /**
  * =========================================================
+ * VESTIS ELITES — CODE-CONTROLLED GLOBAL HEADER
+ * =========================================================
+ */
+
+require_once __DIR__ . '/includes/global-header.php';
+
+/**
+ * =========================================================
  * VESTIS ELITES — GLOBAL SOCIAL SHARING IMAGE
  * =========================================================
  */

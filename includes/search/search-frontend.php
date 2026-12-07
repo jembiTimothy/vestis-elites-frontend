@@ -208,4 +208,48 @@ if ( ! function_exists( 've_search_render_indexed_search' ) ) {
         return ob_get_clean();
     }
 }
+/**
+ * Route Astra's native header search form into the existing Vestis Elites
+ * indexed-search page. This keeps Astra's native icon, overlay and markup,
+ * while handing the submitted term to the existing ve_search_query handler.
+ */
+if ( ! function_exists( 've_search_route_astra_search_form' ) ) {
+    function ve_search_route_astra_search_form( $form ) {
+        if ( ! is_string( $form ) || '' === trim( $form ) ) {
+            return $form;
+        }
+
+        $search_url = home_url( '/search/' );
+
+        $form = preg_replace_callback(
+            '/<form\\b[^>]*>/i',
+            function ( $matches ) use ( $search_url ) {
+                $tag = preg_replace( '/\\saction\\s*=\\s*"[^"]*"/i', '', $matches[0] );
+                $tag = rtrim( substr( $tag, 0, -1 ) );
+
+                return $tag . ' action="' . esc_url( $search_url ) . '">';
+            },
+            $form,
+            1
+        );
+
+        $form = preg_replace(
+            '/(\\bname\\s*=\\s*)"s"/i',
+            '$1"ve_search_query"',
+            $form,
+            1
+        );
+
+        $form = preg_replace(
+            '/\\bplaceholder\\s*=\\s*"[^"]*"/i',
+            'placeholder="Search the website"',
+            $form,
+            1
+        );
+
+        return $form;
+    }
+}
+add_filter( 'astra_get_search_form', 've_search_route_astra_search_form', 20 );
+
 add_shortcode( 've_indexed_search', 've_search_render_indexed_search' );
