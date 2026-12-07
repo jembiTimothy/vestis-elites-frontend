@@ -28,16 +28,23 @@ function ve_global_header_render() {
         ? ve_search_get_preloaded_catalogue()
         : array();
 
-    $menu = wp_nav_menu(
-        array(
-            'theme_location' => 'primary',
-            'container'      => false,
-            'menu_class'     => 've-global-header__menu',
-            'fallback_cb'    => false,
-            'depth'          => 3,
-            'echo'           => false,
-        )
+    $menu_args = array(
+        'container'  => false,
+        'menu_class' => 've-global-header__menu',
+        'fallback_cb'=> false,
+        'depth'      => 3,
+        'echo'       => false,
     );
+
+    // Prefer the desktop primary menu; use the registered mobile menu
+    // location as a fallback when staging has no primary assignment.
+    $menu_args['theme_location'] = 'primary';
+    $menu = wp_nav_menu( $menu_args );
+
+    if ( ! is_string( $menu ) || '' === trim( $menu ) ) {
+        $menu_args['theme_location'] = 'mobile_menu';
+        $menu = wp_nav_menu( $menu_args );
+    }
 
     $search_url = home_url( '/search/' );
     ?>
@@ -104,7 +111,9 @@ function ve_global_header_render() {
       .ve-global-header__search{height:40px;max-width:100%;gap:6px;padding:0 9px}
       .ve-global-header__search input{font-size:12px!important}
       .ve-global-header__brand{font-size:28px}
-      .ve-global-header__toggle{display:flex;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0;background:transparent;cursor:pointer}
+      .ve-global-header__toggle{display:flex!important;width:42px;height:42px;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important;outline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+      .ve-global-header__toggle:focus,.ve-global-header__toggle:active,.ve-global-header__toggle:hover{background:transparent!important;background-color:transparent!important;color:#171717!important;box-shadow:none!important}
+      .ve-global-header__toggle span:not(.screen-reader-text){pointer-events:none}
       .ve-global-header__toggle span:not(.screen-reader-text){display:block;width:22px;height:1px;background:#171717}
       .ve-global-header__nav{display:none;position:absolute;top:100%;left:0;right:0;padding:10px 5% 22px;background:#fff;border-top:1px solid #eee;box-shadow:0 12px 24px rgba(0,0,0,.08)}
       .ve-global-header__nav.is-open{display:block}
@@ -170,11 +179,15 @@ function ve_global_header_render() {
         const query=input.value.trim();
         if(!query){event.preventDefault();input.focus()}
       });
-      toggle.addEventListener('click',()=>{
-        const open=toggle.getAttribute('aria-expanded')==='true';
-        toggle.setAttribute('aria-expanded',String(!open));
-        nav.classList.toggle('is-open',!open);
-      });
+      if(toggle && nav){
+        toggle.addEventListener('click',function(event){
+          event.preventDefault();
+          event.stopPropagation();
+          const open=toggle.getAttribute('aria-expanded')==='true';
+          toggle.setAttribute('aria-expanded',String(!open));
+          nav.classList.toggle('is-open',!open);
+        });
+      }
       document.addEventListener('click',event=>{
         if(!root.contains(event.target))suggestions.hidden=true;
       });
