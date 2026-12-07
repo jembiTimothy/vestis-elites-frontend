@@ -1,0 +1,19 @@
+{
+  "name": "vestis-elites-frontend-quality",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract:header": "node scripts/extract-inline-assets.mjs",
+    "lint:js": "npm run extract:header && eslint .validation/global-header.js",
+    "lint:css": "npm run extract:header && stylelint .validation/global-header.css",
+    "test:e2e": "npm run extract:header && playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@playwright/test": "1.57.0",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "stylelint": "16.25.0",
+    "stylelint-config-standard": "39.0.1"
+  }
+}
