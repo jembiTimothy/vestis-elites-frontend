@@ -14,8 +14,26 @@ function ve_global_header_setup() {
         return;
     }
 
-    // Remove Astra's default header renderer; keep the theme's outer site shell.
+    // Remove Astra's classic header renderer.
     remove_action( 'astra_header', 'astra_header_markup' );
+
+    // Astra 4.x may render its Header Builder through a separate callback.
+    // Remove that callback too, without disturbing unrelated astra_header hooks.
+    if (
+        class_exists( 'Astra_Builder_Header' )
+        && method_exists( 'Astra_Builder_Header', 'get_instance' )
+    ) {
+        $astra_header_builder = Astra_Builder_Header::get_instance();
+
+        if ( is_object( $astra_header_builder ) && method_exists( $astra_header_builder, 'header_builder_markup' ) ) {
+            remove_action(
+                'astra_header',
+                array( $astra_header_builder, 'header_builder_markup' )
+            );
+        }
+    }
+
+    // Render the Vestis Elites header in Astra's normal header position.
     add_action( 'astra_header', 've_global_header_render', 10 );
 }
 add_action( 'wp', 've_global_header_setup', 20 );
