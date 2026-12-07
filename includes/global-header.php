@@ -109,6 +109,7 @@ function ve_global_header_render() {
     .ve-global-header__navigation{justify-self:end;display:flex;align-items:center}
     .ve-global-header__nav .ve-global-header__menu{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.6vw,25px);list-style:none;margin:0;padding:0}
     .ve-global-header__menu li{position:relative;list-style:none}
+    .ve-global-header__menu .ve-submenu-toggle{display:none}
     .ve-global-header__menu a{display:block;color:#171717;text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.04em;padding:12px 0}
     .ve-global-header__menu a:hover,.ve-global-header__menu a:focus{color:#1f4d3a}
     .ve-global-header__menu .sub-menu{display:none;position:absolute;top:100%;left:0;z-index:1001;min-width:220px;margin:0;padding:8px 16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 12px 28px rgba(0,0,0,.09)}
@@ -171,6 +172,7 @@ function ve_global_header_render() {
       const nav=root.querySelector('#ve-global-header-menu');
       const closeMenu=()=>{
         nav.classList.remove('is-open');
+        document.body.classList.remove('ve-menu-open');
         menuToggle.setAttribute('aria-expanded','false');
         menuToggle.setAttribute('aria-label','Open navigation menu');
         const label=menuToggle.querySelector('.screen-reader-text');
