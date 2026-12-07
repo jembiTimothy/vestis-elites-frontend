@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-quality-\${{ github.workflow }}-\${{ github.ref }}
+  group: frontend-quality
   cancel-in-progress: true
 
 jobs:
@@ -40,7 +40,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
       - run: npm install --no-audit --no-fund
       - name: Extract inline header assets
         run: npm run extract:header
