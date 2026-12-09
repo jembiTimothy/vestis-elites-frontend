@@ -15,11 +15,13 @@ define( 'VE_SEO_ENGINE_FILE', __FILE__ );
 define( 'VE_SEO_ENGINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VE_SEO_ENGINE_URL', plugin_dir_url( __FILE__ ) );
 
+require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-module.php';
+require_once VE_SEO_ENGINE_PATH . 'core/class-module-registry.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/interface-module.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'includes/class-database.php';
 require_once VE_SEO_ENGINE_PATH . 'includes/class-logger.php';
 require_once VE_SEO_ENGINE_PATH . 'includes/class-settings-repository.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/interface-module.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'includes/class-rest-controller.php';
 require_once VE_SEO_ENGINE_PATH . 'includes/class-engine.php';
 
