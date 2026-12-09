@@ -1,0 +1,25 @@
+name: Vestis Elites SEO Engine Checks
+
+on:
+  push:
+    branches:
+      - feature/independent-seo-engine-core
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  php-validation:
+    name: SEO engine PHP syntax
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Check SEO engine PHP syntax
+        run: |
+          find vestis-seo-engine -type f -name "*.php" -print0 | xargs -0 -n1 php -l
