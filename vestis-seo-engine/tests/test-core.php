@@ -7,7 +7,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
 function sanitize_key( $key ) {
-	return strtolower( preg_replace( '/[^a-z0-9_\\-]/', '', (string) $key ) );
+	return strtolower( preg_replace( '/[^a-z0-9_-]/', '', (string) $key ) );
 }
 function wp_json_encode( $value ) { return json_encode( $value ); }
 function current_time( $type, $gmt = false ) { return '2026-12-09 12:00:00'; }
