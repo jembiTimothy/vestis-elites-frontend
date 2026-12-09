@@ -15,19 +15,21 @@ define( 'VE_SEO_ENGINE_FILE', __FILE__ );
 define( 'VE_SEO_ENGINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VE_SEO_ENGINE_URL', plugin_dir_url( __FILE__ ) );
 
+// Platform-neutral contracts and registry.
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-module.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-settings-store.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-logger.php';
+
+// WordPress adapter: infrastructure, persistence, HTTP and lifecycle.
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/interface-module.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/class-module-registry.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-database.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-logger.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-settings-repository.php';
-require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-store.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-database.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-repository.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-logger.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-rest-controller.php';
-require_once VE_SEO_ENGINE_PATH . 'includes/class-engine.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-store.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/lifecycle/class-engine.php';
 
 register_activation_hook( __FILE__, array( 'VE_SEO_Engine_Database', 'install' ) );
 add_action( 'plugins_loaded', static function () { VE_SEO_Engine::instance()->boot(); } );
