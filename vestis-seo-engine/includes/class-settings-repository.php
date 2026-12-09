@@ -15,17 +15,33 @@ final class VE_SEO_Engine_Settings_Repository {
 		return JSON_ERROR_NONE === json_last_error() ? $value : $default;
 	}
 
+	/**
+	 * Insert a setting or update it without resetting its original creation time.
+	 *
+	 * @param string $key   Setting key.
+	 * @param mixed  $value JSON-serializable value.
+	 * @return bool
+	 */
 	public function set( $key, $value ) {
 		global $wpdb;
+		$key = $this->normalize_key( $key );
 		$json = wp_json_encode( $value );
 		if ( false === $json ) { return false; }
-		$now = current_time( 'mysql', true );
-		$result = $wpdb->replace(
-			$wpdb->prefix . 've_seo_settings',
-			array( 'option_key' => $this->normalize_key( $key ), 'option_value' => $json, 'autoload' => 'no', 'created_at' => $now, 'updated_at' => $now ),
-			array( '%s', '%s', '%s', '%s', '%s' )
+
+		$table = $wpdb->prefix . 've_seo_settings';
+		$now   = current_time( 'mysql', true );
+		$sql   = $wpdb->prepare(
+			"INSERT INTO {$table} (option_key, option_value, autoload, created_at, updated_at)
+			VALUES (%s, %s, %s, %s, %s)
+			ON DUPLICATE KEY UPDATE option_value = VALUES(option_value), autoload = VALUES(autoload), updated_at = VALUES(updated_at)",
+			$key,
+			$json,
+			'no',
+			$now,
+			$now
 		);
-		return false !== $result;
+
+		return false !== $wpdb->query( $sql );
 	}
 
 	public function delete( $key ) {
