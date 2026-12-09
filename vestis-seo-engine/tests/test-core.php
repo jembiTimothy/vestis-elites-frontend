@@ -7,7 +7,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
 function sanitize_key( $key ) {
-	return strtolower( preg_replace( '/[^a-z0-9_-]/', '', (string) $key ) );
+	return strtolower( preg_replace( '~[^a-z0-9_-]~i', '', (string) $key ) );
 }
 function wp_json_encode( $value ) { return json_encode( $value ); }
 function current_time( $type, $gmt = false ) { return '2026-12-09 12:00:00'; }
@@ -59,7 +59,7 @@ $invalid = new VE_SEO_Test_Module( '!!!' );
 $registry->add( $first );
 $registry->add( $duplicate );
 $registry->add( $invalid );
-ve_assert( array( 'metadata' ) === $registry->get_ids(), 'registry normalizes IDs and rejects duplicates/empty IDs' );
+ve_assert( array( 'metadata' ) === $registry->get_ids(), 'registry normalizes IDs and rejects duplicates/empty IDs; actual=' . wp_json_encode( $registry->get_ids() ) );
 $registry->boot();
 ve_assert( 1 === $first->calls && 0 === $duplicate->calls, 'registry boots each accepted module once' );
 
