@@ -43,6 +43,10 @@ require_once __DIR__ . '/../core/contracts/interface-module.php';
 require_once __DIR__ . '/../core/class-module-registry.php';
 require_once __DIR__ . '/../includes/class-settings-repository.php';
 require_once __DIR__ . '/../includes/class-logger.php';
+require_once __DIR__ . '/../adapters/wordpress/includes/interface-module.php';
+require_once __DIR__ . '/../adapters/wordpress/includes/class-module-registry.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-settings-store.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-logger.php';
 
 final class VE_SEO_Test_Module implements VE_SEO_Core_Module_Interface {
 	private $id;
@@ -63,7 +67,12 @@ ve_assert( array( 'metadata' ) === $registry->get_ids(), 'registry normalizes ID
 $registry->boot();
 ve_assert( 1 === $first->calls && 0 === $duplicate->calls, 'registry boots each accepted module once' );
 
-$settings = new VE_SEO_Engine_Settings_Repository();
+$settings = new VE_SEO_WordPress_Settings_Store();
+ve_assert( $settings instanceof VE_SEO_Core_Settings_Store_Interface, 'WordPress settings adapter implements the portable settings contract' );
+$wordpress_registry = new VE_SEO_Engine_Module_Registry();
+ve_assert( $wordpress_registry instanceof VE_SEO_Core_Module_Registry, 'WordPress module registry delegates to the portable core registry' );
+$wordpress_logger = new VE_SEO_WordPress_Logger();
+ve_assert( $wordpress_logger instanceof VE_SEO_Core_Logger_Interface, 'WordPress logger implements the portable logging contract' );
 ve_assert( true === $settings->set( 'site_title', 'Vestis Elites' ), 'settings repository writes JSON-serializable values' );
 ve_assert( false !== strpos( $wpdb->last_query, 'ON DUPLICATE KEY UPDATE' ), 'settings writes use atomic upsert' );
 ve_assert( false === strpos( substr( $wpdb->last_query, strpos( $wpdb->last_query, 'ON DUPLICATE KEY UPDATE' ) ), 'created_at =' ), 'settings updates preserve original created_at' );
