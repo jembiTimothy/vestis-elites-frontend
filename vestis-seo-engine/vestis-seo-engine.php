@@ -1,0 +1,35 @@
+<?php
+/**
+ * Plugin Name: Vestis Elites SEO Engine
+ * Description: Independent, modular SEO management engine for Vestis Elites.
+ * Version: 0.1.0
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ * Author: Vestis Elites
+ * Text Domain: vestis-seo-engine
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'VE_SEO_ENGINE_VERSION', '0.1.0' );
+define( 'VE_SEO_ENGINE_FILE', __FILE__ );
+define( 'VE_SEO_ENGINE_PATH', plugin_dir_path( __FILE__ ) );
+define( 'VE_SEO_ENGINE_URL', plugin_dir_url( __FILE__ ) );
+
+require_once VE_SEO_ENGINE_PATH . 'includes/class-database.php';
+require_once VE_SEO_ENGINE_PATH . 'includes/class-logger.php';
+require_once VE_SEO_ENGINE_PATH . 'includes/interface-module.php';
+require_once VE_SEO_ENGINE_PATH . 'includes/class-module-registry.php';
+require_once VE_SEO_ENGINE_PATH . 'includes/class-rest-controller.php';
+require_once VE_SEO_ENGINE_PATH . 'includes/class-engine.php';
+
+register_activation_hook( __FILE__, array( 'VE_SEO_Engine_Database', 'install' ) );
+
+add_action(
+	'plugins_loaded',
+	static function () {
+		VE_SEO_Engine::instance()->boot();
+	}
+);
