@@ -52,6 +52,10 @@ Stores engine-owned configuration as key/value records. Values are not autoloade
 ### `{prefix}ve_seo_logs`
 Stores severity, event identifier, JSON context and UTC timestamp. Never place credentials, access tokens, personal customer data or full request payloads in log context.
 
+## Automated checks
+
+The repository workflow runs PHP syntax validation, isolated core/adapter contract tests, and a plugin bootstrap smoke test. These checks do not replace an integration test against a real WordPress staging installation.
+
 ## Extension contract
 
 Modules implement `VE_SEO_Engine_Module_Interface` and register through the `ve_seo_engine_register_modules` action. Module IDs must be stable and unique.
