@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   php-validation:
-    name: SEO engine PHP syntax
+    name: SEO engine PHP syntax and core tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -23,3 +23,5 @@ jobs:
       - name: Check SEO engine PHP syntax
         run: |
           find vestis-seo-engine -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+      - name: Run isolated SEO engine core tests
+        run: php vestis-seo-engine/tests/test-core.php
