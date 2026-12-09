@@ -1,24 +1,6 @@
 <?php
 /**
- * Contract implemented by each independent SEO module.
+ * Legacy include shim. The WordPress adapter owns this compatibility contract.
  */
-
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
-
-interface VE_SEO_Engine_Module_Interface {
-	/**
-	 * Stable module identifier.
-	 *
-	 * @return string
-	 */
-	public function get_id();
-
-	/**
-	 * Register module hooks and services.
-	 *
-	 * @return void
-	 */
-	public function register();
-}
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+require_once dirname( __DIR__ ) . '/adapters/wordpress/includes/interface-module.php';
