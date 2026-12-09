@@ -17,7 +17,7 @@ final class VE_SEO_Engine {
 
 	private function __construct() {
 		$this->modules = new VE_SEO_Engine_Module_Registry();
-		$this->settings = new VE_SEO_Engine_Settings_Repository();
+		$this->settings = new VE_SEO_WordPress_Settings_Store();
 	}
 
 	public function boot() {
@@ -32,7 +32,7 @@ final class VE_SEO_Engine {
 	public function maybe_upgrade_database() {
 		if ( VE_SEO_Engine_Database::DB_VERSION !== get_option( 've_seo_engine_db_version' ) ) {
 			VE_SEO_Engine_Database::install();
-			VE_SEO_Engine_Logger::log( 'database_schema_upgraded' );
+			( new VE_SEO_WordPress_Logger() )->log( 'database_schema_upgraded' );
 		}
 	}
 
@@ -41,7 +41,7 @@ final class VE_SEO_Engine {
 	/**
 	 * Return the engine-owned settings repository.
 	 *
-	 * @return VE_SEO_Engine_Settings_Repository
+	 * @return VE_SEO_Core_Settings_Store_Interface
 	 */
 	public function settings() { return $this->settings; }
 }
