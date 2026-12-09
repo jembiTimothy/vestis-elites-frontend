@@ -5,7 +5,6 @@
  */
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
-define( 'JSON_ERROR_NONE', 0 );
 
 function sanitize_key( $key ) {
 	return strtolower( preg_replace( '/[^a-z0-9_\\-]/', '', (string) $key ) );
