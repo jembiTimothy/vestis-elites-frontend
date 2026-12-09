@@ -26,8 +26,9 @@ Not yet included:
 ## Design boundaries
 
 - `core/` contains platform-neutral module contracts and registry logic; it has no WordPress bootstrap dependency.
-- `adapters/wordpress/` bridges WordPress module loading to the portable core contracts.
-- `includes/` currently contains WordPress persistence, lifecycle and REST infrastructure; these services remain adapter-specific and are scheduled for contract-based extraction before feature modules depend on them.
+- `core/contracts/` defines platform-neutral module, settings-store and logger interfaces.
+- `adapters/wordpress/` implements the portable module, settings-store and logger contracts using WordPress services.
+- `includes/` retains WordPress database, lifecycle and REST infrastructure; feature modules must depend on core contracts, not these implementation classes.
 - Engine data uses its own `ve_seo_*` tables and version option.
 - Existing site plugin files and behavior remain untouched.
 - No SEO output is enabled by this foundation release.
