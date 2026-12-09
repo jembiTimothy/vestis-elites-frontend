@@ -7,7 +7,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['ve_test_hooks'] = array();
 $GLOBALS['ve_test_activation'] = null;
 
-function plugin_dir_path( $file ) { return trailingslashit( dirname( $file ) ) . '/'; }
+function plugin_dir_path( $file ) { return trailingslashit( dirname( $file ) ); }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function trailingslashit( $value ) { return rtrim( $value, '/\\' ) . '/'; }
 function register_activation_hook( $file, $callback ) { $GLOBALS['ve_test_activation'] = $callback; }
