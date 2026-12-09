@@ -39,12 +39,12 @@ function ve_assert( $condition, $message ) {
 	echo "PASS: {$message}\n";
 }
 
-require_once __DIR__ . '/../includes/interface-module.php';
-require_once __DIR__ . '/../includes/class-module-registry.php';
+require_once __DIR__ . '/../core/contracts/interface-module.php';
+require_once __DIR__ . '/../core/class-module-registry.php';
 require_once __DIR__ . '/../includes/class-settings-repository.php';
 require_once __DIR__ . '/../includes/class-logger.php';
 
-final class VE_SEO_Test_Module implements VE_SEO_Engine_Module_Interface {
+final class VE_SEO_Test_Module implements VE_SEO_Core_Module_Interface {
 	private $id;
 	public $calls = 0;
 	public function __construct( $id ) { $this->id = $id; }
@@ -52,7 +52,7 @@ final class VE_SEO_Test_Module implements VE_SEO_Engine_Module_Interface {
 	public function register() { $this->calls++; }
 }
 
-$registry = new VE_SEO_Engine_Module_Registry();
+$registry = new VE_SEO_Core_Module_Registry();
 $first = new VE_SEO_Test_Module( 'Metadata' );
 $duplicate = new VE_SEO_Test_Module( 'metadata' );
 $invalid = new VE_SEO_Test_Module( '!!!' );
