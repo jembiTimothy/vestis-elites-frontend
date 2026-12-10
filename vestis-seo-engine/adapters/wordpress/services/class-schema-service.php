@@ -77,7 +77,7 @@ final class VE_SEO_WordPress_Schema_Service {
 	 */
 	private function get_breadcrumb_items( $post, $site_url, $title, $url ) {
 		$trail = array( array( 'name' => 'Home', 'url' => $site_url ) );
-		if ( 'page' === $post->post_type ) {
+		if ( 'page' === $post->post_type && function_exists( 'get_post_ancestors' ) ) {
 			$ancestors = array_reverse( get_post_ancestors( $post ) );
 			foreach ( array_slice( $ancestors, -8 ) as $ancestor_id ) {
 				$ancestor = get_post( $ancestor_id );
@@ -88,7 +88,7 @@ final class VE_SEO_WordPress_Schema_Service {
 			}
 		} elseif ( 'post' === $post->post_type && function_exists( 'get_the_category' ) ) {
 				$terms = get_the_category( $post->ID );
-				if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+				if ( ! empty( $terms ) && ! is_wp_error( $terms ) && isset( $terms[0]->term_id ) && function_exists( 'get_ancestors' ) && function_exists( 'get_term' ) && function_exists( 'get_term_link' ) ) {
 					$term = reset( $terms );
 					$term_ids = array_reverse( get_ancestors( $term->term_id, 'category', 'taxonomy' ) );
 					$term_ids[] = $term->term_id;
@@ -102,7 +102,7 @@ final class VE_SEO_WordPress_Schema_Service {
 				}
 		} elseif ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
 				$terms = get_the_terms( $post->ID, 'product_cat' );
-				if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+				if ( ! empty( $terms ) && ! is_wp_error( $terms ) && isset( $terms[0]->term_id ) && function_exists( 'get_ancestors' ) && function_exists( 'get_term' ) && function_exists( 'get_term_link' ) ) {
 					$term = reset( $terms );
 					$term_ids = array_reverse( get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) );
 					$term_ids[] = $term->term_id;
