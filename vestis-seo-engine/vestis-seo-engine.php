@@ -39,6 +39,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-content-con
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-settings-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-output-policy.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-settings-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-output.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
