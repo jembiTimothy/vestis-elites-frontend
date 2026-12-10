@@ -26,6 +26,9 @@ final class VE_SEO_Engine {
 		if ( $this->booted ) { return; }
 		$this->booted = true;
 		add_action( 'rest_api_init', array( new VE_SEO_Engine_REST_Controller(), 'register_routes' ) );
+		$admin_page = new VE_SEO_WordPress_Admin_Page();
+		add_action( 'admin_menu', array( $admin_page, 'register_menu' ) );
+		add_action( 'admin_enqueue_scripts', array( $admin_page, 'enqueue_assets' ) );
 		add_action( 'admin_init', array( $this, 'maybe_upgrade_database' ) );
 		do_action( 've_seo_engine_register_modules', $this->modules );
 		$this->modules->boot();
