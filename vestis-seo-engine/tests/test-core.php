@@ -136,6 +136,14 @@ $noindex_quality = $quality_analyzer->analyze( array(
 	'open_graph' => array( 'title' => 'Vestis Elites Atelier', 'image' => 'https://vestiselites.com.ng/atelier-social.jpg' ),
 ) );
 ve_assert( 'noindex_enabled' === $noindex_quality['issues'][0]['code'], 'metadata quality analyzer flags intentional noindex for administrator review' );
+ve_assert( 100 === $noindex_quality['score'] && 0 === $noindex_quality['issues'][0]['deduction'], 'intentional noindex is a review notice and does not reduce the quality score' );
+$unicode_quality = $quality_analyzer->analyze( array(
+	'title' => str_repeat( '界', 30 ),
+	'description' => str_repeat( '界', 120 ),
+	'canonical_url' => 'https://vestiselites.com.ng/unicode/',
+	'open_graph' => array( 'title' => 'Unicode title', 'image' => 'https://vestiselites.com.ng/unicode.jpg' ),
+) );
+ve_assert( 100 === $unicode_quality['score'] && 0 === $unicode_quality['issue_count'], 'metadata quality analyzer measures multilingual text by UTF-8 code points rather than bytes' );
 
 
 final class VE_SEO_Test_Settings_Store implements VE_SEO_Core_Settings_Store_Interface {
