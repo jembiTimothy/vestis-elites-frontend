@@ -4,6 +4,7 @@
  * Run with: php vestis-seo-engine/tests/test-wordpress-adapter.php
  */
 define( 'ABSPATH', __DIR__ . '/' );
+require_once __DIR__ . '/../core/contracts/interface-settings-store.php';
 define( 'WP_REST_Server_READABLE', 'GET' );
 class WP_REST_Server { const READABLE = 'GET'; }
 class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
