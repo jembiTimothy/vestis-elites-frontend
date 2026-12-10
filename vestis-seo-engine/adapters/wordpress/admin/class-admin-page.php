@@ -78,6 +78,13 @@ final class VE_SEO_WordPress_Admin_Page {
 				</p>
 				<p><strong><?php esc_html_e( 'Available tokens:', 'vestis-seo-engine' ); ?></strong> <code>{title}</code> <code>{site_name}</code> <code>{excerpt}</code> <code>{product_name}</code> <code>{category}</code> <code>{sku}</code></p>
 				<p><?php esc_html_e( 'Canonical URLs are generated per entity and cannot be set as a global default. Metadata output remains disabled until ownership and staging checks are completed.', 'vestis-seo-engine' ); ?></p>
+			<div class="notice notice-info inline">
+				<p><strong><?php esc_html_e( 'Search result preview', 'vestis-seo-engine' ); ?></strong></p>
+				<div id="ve-seo-global-preview-title" style="font-size:18px;color:#1a0dab;">Vestis Elites</div>
+				<div id="ve-seo-global-preview-url" style="color:#006621;">https://vestiselites.com.ng/</div>
+				<div id="ve-seo-global-preview-description">Your global meta description preview will appear here.</div>
+				<p><small id="ve-seo-global-preview-count"></small></p>
+			</div>
 				<?php submit_button( __( 'Save metadata settings', 'vestis-seo-engine' ), 'primary', 'submit', false ); ?>
 			</form>
 			<hr>
@@ -95,6 +102,13 @@ final class VE_SEO_WordPress_Admin_Page {
 				<p><label for="ve-seo-entity-title"><strong><?php esc_html_e( 'SEO title override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="text" id="ve-seo-entity-title" maxlength="300"></p>
 				<p><label for="ve-seo-entity-description"><strong><?php esc_html_e( 'Meta description override', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="3" id="ve-seo-entity-description" maxlength="1000"></textarea></p>
 				<p><label for="ve-seo-entity-canonical"><strong><?php esc_html_e( 'Canonical URL override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-entity-canonical" placeholder="<?php esc_attr_e( 'Leave blank to use the entity permalink', 'vestis-seo-engine' ); ?>"></p>
+				<div class="notice notice-info inline">
+					<p><strong><?php esc_html_e( 'Search result preview', 'vestis-seo-engine' ); ?></strong></p>
+					<div id="ve-seo-entity-preview-title" style="font-size:18px;color:#1a0dab;"></div>
+					<div id="ve-seo-entity-preview-url" style="color:#006621;"></div>
+					<div id="ve-seo-entity-preview-description"></div>
+					<p><small id="ve-seo-entity-preview-count"></small></p>
+				</div>
 				<p><?php esc_html_e( 'These fields show effective values. Saving them creates explicit overrides. Leave a field empty to inherit its global or template value.', 'vestis-seo-engine' ); ?></p>
 				<button type="button" class="button button-primary" id="ve-seo-entity-save"><?php esc_html_e( 'Save entity overrides', 'vestis-seo-engine' ); ?></button>
 			</section>
