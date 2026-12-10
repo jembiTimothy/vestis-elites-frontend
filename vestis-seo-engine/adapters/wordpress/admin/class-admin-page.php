@@ -33,6 +33,7 @@ final class VE_SEO_WordPress_Admin_Page {
 			'apiUrl' => esc_url_raw( rest_url( 've-seo/v1/settings' ) ),
 			'entitiesUrl' => esc_url_raw( rest_url( 've-seo/v1/entities' ) ),
 			'metadataUrl' => esc_url_raw( rest_url( 've-seo/v1/metadata/' ) ),
+			'auditUrl' => esc_url_raw( rest_url( 've-seo/v1/audit/metadata' ) ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
 			'strings' => array(
 				'loading' => __( 'Loading settings…', 'vestis-seo-engine' ),
@@ -87,6 +88,11 @@ final class VE_SEO_WordPress_Admin_Page {
 			</div>
 				<?php submit_button( __( 'Save metadata settings', 'vestis-seo-engine' ), 'primary', 'submit', false ); ?>
 			</form>
+			<hr>
+			<h2><?php esc_html_e( 'Site-wide metadata audit', 'vestis-seo-engine' ); ?></h2>
+			<p><?php esc_html_e( 'Scan up to 1,000 published pages, posts and products for duplicate SEO titles and meta descriptions. The audit is read-only.', 'vestis-seo-engine' ); ?></p>
+			<p><button type="button" class="button" id="ve-seo-run-audit"><?php esc_html_e( 'Run metadata audit', 'vestis-seo-engine' ); ?></button></p>
+			<div id="ve-seo-audit-results" aria-live="polite"></div>
 			<hr>
 			<h2><?php esc_html_e( 'Individual page, post and product metadata', 'vestis-seo-engine' ); ?></h2>
 			<p><?php esc_html_e( 'Search published content to inspect its effective metadata and save entity-specific overrides.', 'vestis-seo-engine' ); ?></p>
