@@ -11,8 +11,8 @@ final class VE_SEO_Engine_REST_Controller {
 	private $metadata_settings;
 	private $metadata_service;
 
-	public function __construct() {
-		$settings = new VE_SEO_WordPress_Settings_Store();
+	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings = null ) {
+		$settings = $settings ? $settings : new VE_SEO_WordPress_Settings_Store();
 		$this->metadata_settings = new VE_SEO_WordPress_Metadata_Settings_Service( $settings );
 		$this->metadata_service = new VE_SEO_WordPress_Metadata_Service( $settings );
 	}
