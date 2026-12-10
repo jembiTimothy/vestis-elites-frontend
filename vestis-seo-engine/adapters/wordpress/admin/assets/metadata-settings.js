@@ -105,6 +105,29 @@
 		});
 	});
 
+	function collectEntityValues() {
+		return {
+			title: document.getElementById('ve-seo-entity-title').value,
+			description: document.getElementById('ve-seo-entity-description').value,
+			canonical_url: document.getElementById('ve-seo-entity-canonical').value,
+			robots: {
+				index: document.getElementById('ve-seo-robots-index').checked,
+				follow: document.getElementById('ve-seo-robots-follow').checked
+			},
+			open_graph: {
+				title: document.getElementById('ve-seo-og-title').value,
+				description: document.getElementById('ve-seo-og-description').value,
+				image: document.getElementById('ve-seo-og-image').value
+			},
+			twitter: {
+				card: document.getElementById('ve-seo-twitter-card').value,
+				title: document.getElementById('ve-seo-twitter-title').value,
+				description: document.getElementById('ve-seo-twitter-description').value,
+				image: document.getElementById('ve-seo-twitter-image').value
+			}
+		};
+	}
+
 	function loadEntity(entity) {
 		selectedEntity = entity;
 		entityEditor.hidden = true;
@@ -115,11 +138,20 @@
 			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
 			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
 			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
-			entityBaseline = {
-				title: document.getElementById('ve-seo-entity-title').value,
-				description: document.getElementById('ve-seo-entity-description').value,
-				canonical_url: document.getElementById('ve-seo-entity-canonical').value
-			};
+			var metadata = data.metadata || {};
+			var robots = metadata.robots || {};
+			var og = metadata.open_graph || {};
+			var twitter = metadata.twitter || {};
+			document.getElementById('ve-seo-robots-index').checked = robots.index !== false;
+			document.getElementById('ve-seo-robots-follow').checked = robots.follow !== false;
+			document.getElementById('ve-seo-og-title').value = og.title || '';
+			document.getElementById('ve-seo-og-description').value = og.description || '';
+			document.getElementById('ve-seo-og-image').value = og.image || '';
+			document.getElementById('ve-seo-twitter-card').value = twitter.card || 'summary_large_image';
+			document.getElementById('ve-seo-twitter-title').value = twitter.title || '';
+			document.getElementById('ve-seo-twitter-description').value = twitter.description || '';
+			document.getElementById('ve-seo-twitter-image').value = twitter.image || '';
+			entityBaseline = collectEntityValues();
 			entityEditor.hidden = false;
 			updateEntityPreview();
 			entityResults.textContent = '';
@@ -170,14 +202,17 @@
 		if (!selectedEntity) return;
 		var button = this;
 		button.disabled = true;
-		var current = {
-			title: document.getElementById('ve-seo-entity-title').value,
-			description: document.getElementById('ve-seo-entity-description').value,
-			canonical_url: document.getElementById('ve-seo-entity-canonical').value
-		};
+		var current = collectEntityValues();
 		var payload = {};
-		Object.keys(current).forEach(function (key) {
+		['title', 'description', 'canonical_url'].forEach(function (key) {
 			if (entityBaseline && current[key] !== entityBaseline[key]) payload[key] = current[key];
+		});
+		['robots', 'open_graph', 'twitter'].forEach(function (group) {
+			payload[group] = {};
+			Object.keys(current[group]).forEach(function (key) {
+				if (entityBaseline && current[group][key] !== entityBaseline[group][key]) payload[group][key] = current[group][key];
+			});
+			if (!Object.keys(payload[group]).length) delete payload[group];
 		});
 		if (!Object.keys(payload).length) {
 			setStatus('No entity metadata changes to save.', false);
@@ -188,7 +223,7 @@
 			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
 			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
 			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
-			entityBaseline = current;
+			entityBaseline = collectEntityValues();
 			setStatus(VESEOAdmin.strings.entitySaved, false);
 		}).catch(function (error) {
 			setStatus(error.message || VESEOAdmin.strings.saveError, true);
