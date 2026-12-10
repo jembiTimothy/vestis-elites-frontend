@@ -28,16 +28,22 @@ function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post( $post_id ) { return in_array( (int) $post_id, array( 42, 43, 44 ), true ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.' ) : null; }
+function get_post( $post_id ) { return in_array( (int) $post_id, array( 42, 43, 44 ), true ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
 function get_the_title( $post ) { return 'Linen Two-Piece'; }
 function get_the_excerpt( $post ) { return ''; }
 function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
 function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
 function get_bloginfo( $show ) { return 'Vestis Elites'; }
 function get_the_terms( $post_id, $taxonomy ) { return 'product_cat' === $taxonomy ? array( (object) array( 'name' => 'Suits' ) ) : array(); }
-function wc_get_product( $post_id ) { return new class { public function get_name() { return 'Linen Two-Piece'; } public function get_sku() { return 'VE-042'; } }; }
+function wc_get_product( $post_id ) { return new class { public function get_name() { return 'Linen Two-Piece'; } public function get_sku() { return 'VE-042'; } public function get_price() { return '150000'; } public function is_in_stock() { return true; } }; }
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 
+function home_url( $path = '/' ) { return 'https://vestiselites.com.ng' . $path; }
+function has_post_thumbnail( $post_id ) { return true; }
+function get_the_post_thumbnail_url( $post_id, $size = 'full' ) { return 'https://vestiselites.com.ng/uploads/linen.jpg'; }
+function get_post_time( $format, $gmt, $post ) { return '2026-12-01T10:00:00+00:00'; }
+function get_post_modified_time( $format, $gmt, $post ) { return '2026-12-02T10:00:00+00:00'; }
+function get_woocommerce_currency() { return 'NGN'; }
 function get_permalink( $post_id ) { return 'https://vestiselites.com.ng/product/linen-two-piece/'; }
 function esc_url_raw( $url, $protocols = null ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 
@@ -78,6 +84,15 @@ ve_wp_assert( 'Linen Two-Piece' === $context['product_name'] && 'VE-042' === $co
 ve_wp_assert( 'Suits' === $context['category'] && '' !== $context['excerpt'], 'content context provider supplies product category and fallback excerpt' );
 ve_wp_assert( '' === $context_provider->get_permalink( 999 ), 'content context provider safely handles missing entities' );
 ve_wp_assert( 'https://vestiselites.com.ng/product/linen-two-piece/' === $context_provider->get_permalink( 42 ), 'content context provider returns a validated entity permalink' );
+$schema_service = new VE_SEO_WordPress_Schema_Service( $context_provider );
+$product_schema = $schema_service->build_for_post( 42 );
+ve_wp_assert( $product_schema instanceof VE_SEO_Core_Schema_Document, 'WordPress schema adapter builds a product schema graph for published WooCommerce products' );
+$product_schema_types = array_map( function( $node ) { return $node['@type']; }, $product_schema->to_array()['@graph'] );
+ve_wp_assert( in_array( 'Organization', $product_schema_types, true ) && in_array( 'WebSite', $product_schema_types, true ) && in_array( 'WebPage', $product_schema_types, true ) && in_array( 'Product', $product_schema_types, true ) && in_array( 'BreadcrumbList', $product_schema_types, true ), 'product schema graph includes publisher, website, webpage, product and breadcrumb nodes' );
+$product_node = null;
+foreach ( $product_schema->to_array()['@graph'] as $node ) { if ( 'Product' === $node['@type'] ) { $product_node = $node; } }
+ve_wp_assert( 'VE-042' === $product_node['sku'] && '150000' === $product_node['offers']['price'] && 'NGN' === $product_node['offers']['priceCurrency'], 'product schema uses WooCommerce SKU, price and store currency' );
+
 
 final class VE_SEO_WP_Test_Settings implements VE_SEO_Core_Settings_Store_Interface {
 	public $values = array();
