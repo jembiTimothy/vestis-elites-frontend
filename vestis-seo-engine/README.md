@@ -6,6 +6,8 @@ Independent, modular SEO management engine for Vestis Elites. The plugin is isol
 
 **0.1.0 — Core foundation, metadata resolution and WordPress content context**
 
+Recent development adds nested social/robots metadata editing and an advisory per-entity metadata quality assessment. Quality checks count UTF-8 code points, treat noindex as a human-review notice rather than an automatic quality penalty, and assess the entity-specific canonical permalink supplied by the WordPress adapter.
+
 Included:
 - WordPress plugin bootstrap and lifecycle adapter.
 - Engine-owned, versioned database installation with post-install table verification.
@@ -23,7 +25,7 @@ Included:
 - Administrator-protected health endpoint: `GET /wp-json/ve-seo/v1/health`.
 - Administrator-protected metadata settings endpoints: `GET` and `POST /wp-json/ve-seo/v1/settings`.
 - Administrator-protected content search: `GET /wp-json/ve-seo/v1/entities?search=...`.
-- Administrator-protected entity metadata endpoints: `GET` and `POST /wp-json/ve-seo/v1/metadata/{id}`.
+- Administrator-protected entity metadata endpoints: `GET` and `POST /wp-json/ve-seo/v1/metadata/{id}`. A metadata GET includes an advisory `quality` object with score, grade, issue list and corrective guidance.
 
 Not yet included:
 - Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
@@ -42,7 +44,7 @@ The WordPress dashboard menu **Vestis SEO** provides a native settings screen fo
 
 ## Entity metadata editing
 
-The administration screen searches published WordPress pages, posts and WooCommerce products. Selecting an entity loads its effective metadata after global defaults, templates and saved overrides have been resolved. The editor compares the submitted values with the loaded values and sends only fields that changed. The service preserves existing field-level provenance and partial nested overrides. Entity writes validate field names, types, lengths and canonical URL schemes. The search and metadata routes require `manage_options`; the editor does not expose draft or private content.
+The administration screen searches published WordPress pages, posts and WooCommerce products. Selecting an entity loads its effective metadata after global defaults, templates and saved overrides have been resolved. The editor compares the submitted values with the loaded values and sends only fields that changed. The service preserves existing field-level provenance and partial nested overrides. Entity writes validate field names, types, lengths and canonical URL schemes. Robots index/follow directives, Open Graph fields and X/Twitter card fields are editable. The metadata response includes a quality assessment for title/description presence and advisory lengths, canonical validity, noindex review and Open Graph title/image coverage. Lengths are measured as UTF-8 code points. An intentional noindex directive is flagged for review but is not automatically treated as a quality defect. The search and metadata routes require `manage_options`; the editor does not expose draft or private content.
 
 ## Metadata resolution rules
 
