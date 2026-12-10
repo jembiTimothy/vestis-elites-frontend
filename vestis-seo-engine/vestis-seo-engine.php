@@ -20,6 +20,8 @@ require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-module.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-settings-store.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-logger.php';
+require_once VE_SEO_ENGINE_PATH . 'core/class-metadata.php';
+require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-metadata-repository.php';
 
 // WordPress adapter: infrastructure, persistence, HTTP and lifecycle.
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/interface-module.php';
