@@ -9,7 +9,7 @@ class WP_REST_Server { const READABLE = 'GET'; }
 class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { $body = $this->params; unset( $body['id'], $body['search'] ); return $body; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
-class WP_Query { public $posts = array(); public function __construct( $args ) { $this->posts = array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); } }
+class WP_Query { public $posts = array(); public function __construct( $args ) { $source = isset( $GLOBALS['ve_wp_query_posts'] ) ? $GLOBALS['ve_wp_query_posts'] : array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); $offset = ( (int) ( $args['paged'] ?? 1 ) - 1 ) * (int) ( $args['posts_per_page'] ?? 10 ); $this->posts = array_slice( $source, $offset, (int) ( $args['posts_per_page'] ?? 10 ) ); } }
 $GLOBALS['ve_wp_hooks'] = array();
 $GLOBALS['ve_wp_routes'] = array();
 $GLOBALS['ve_wp_can_manage'] = false;
@@ -28,7 +28,7 @@ function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post( $post_id ) { return 42 === (int) $post_id ? (object) array( 'ID' => 42, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.' ) : null; }
+function get_post( $post_id ) { return in_array( (int) $post_id, array( 42, 43, 44 ), true ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.' ) : null; }
 function get_the_title( $post ) { return 'Linen Two-Piece'; }
 function get_the_excerpt( $post ) { return ''; }
 function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
@@ -165,6 +165,19 @@ $entities_route_key = 've-seo/v1/entities';
 $metadata_route_key = 've-seo/v1/metadata/(?P<id>\\d+)';
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $entities_route_key ] ), 'content entity search route registers' );
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ) && 2 === count( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ), 'entity metadata route registers protected read and write methods' );
+$audit_route_key = 've-seo/v1/audit/metadata';
+ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $audit_route_key ] ), 'site-wide metadata audit route registers' );
+ve_wp_assert( false === call_user_func( $GLOBALS['ve_wp_routes'][ $audit_route_key ]['permission_callback'] ), 'site-wide metadata audit denies non-administrators' );
+$GLOBALS['ve_wp_can_manage'] = true;
+$GLOBALS['ve_wp_query_posts'] = array(
+	(object) array( 'ID' => 43, 'post_type' => 'product' ),
+	(object) array( 'ID' => 44, 'post_type' => 'page' ),
+);
+$audit_report = call_user_func( $GLOBALS['ve_wp_routes'][ $audit_route_key ]['callback'] );
+ve_wp_assert( 2 === $audit_report['scanned'], 'site-wide metadata audit scans published entities in bounded query batches' );
+ve_wp_assert( 1 === $audit_report['duplicate_title_count'] && 1 === $audit_report['duplicate_description_count'], 'site-wide metadata audit detects normalized duplicate titles and descriptions' );
+ve_wp_assert( 2 === $audit_report['duplicate_title_groups'][0]['count'], 'duplicate report includes the affected entity count' );
+unset( $GLOBALS['ve_wp_query_posts'] );
 $entity_results = call_user_func( $GLOBALS['ve_wp_routes'][ $entities_route_key ]['callback'], new VE_SEO_Test_REST_Request( array( 'search' => 'linen' ) ) );
 ve_wp_assert( 1 === count( $entity_results ) && 42 === $entity_results[0]['id'], 'entity search returns matching published content records' );
 $metadata_endpoints = $GLOBALS['ve_wp_routes'][ $metadata_route_key ];
