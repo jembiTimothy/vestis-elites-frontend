@@ -43,24 +43,28 @@ final class VE_SEO_WordPress_Metadata_Settings_Service {
 			return new WP_Error( 've_seo_empty_settings', 'At least one metadata settings group is required.', array( 'status' => 400 ) );
 		}
 
+		$defaults_to_save = null;
+		$templates_to_save = null;
+
+		// Validate every supplied group before writing either one. This prevents partial saves.
 		if ( array_key_exists( 'global_defaults', $payload ) ) {
 			if ( ! is_array( $payload['global_defaults'] ) ) {
 				return new WP_Error( 've_seo_invalid_defaults', 'Global defaults must be an object.', array( 'status' => 400 ) );
 			}
-			$defaults = VE_SEO_Core_Metadata::from_array( $payload['global_defaults'] )->to_array();
-			// Canonical URLs are per entity, never a global default.
-			$defaults['canonical_url'] = '';
-			if ( ! $this->settings->set( self::DEFAULTS_KEY, $defaults ) ) {
-				return new WP_Error( 've_seo_settings_save_failed', 'Could not save global metadata defaults.', array( 'status' => 500 ) );
-			}
+			$defaults_to_save = VE_SEO_Core_Metadata::from_array( $payload['global_defaults'] )->to_array();
+			$defaults_to_save['canonical_url'] = '';
 		}
 
 		if ( array_key_exists( 'templates', $payload ) ) {
-			$templates = $this->validate_templates( $payload['templates'] );
-			if ( is_wp_error( $templates ) ) { return $templates; }
-			if ( ! $this->settings->set( self::TEMPLATES_KEY, $templates ) ) {
-				return new WP_Error( 've_seo_settings_save_failed', 'Could not save metadata templates.', array( 'status' => 500 ) );
-			}
+			$templates_to_save = $this->validate_templates( $payload['templates'] );
+			if ( is_wp_error( $templates_to_save ) ) { return $templates_to_save; }
+		}
+
+		if ( null !== $defaults_to_save && ! $this->settings->set( self::DEFAULTS_KEY, $defaults_to_save ) ) {
+			return new WP_Error( 've_seo_settings_save_failed', 'Could not save global metadata defaults.', array( 'status' => 500 ) );
+		}
+		if ( null !== $templates_to_save && ! $this->settings->set( self::TEMPLATES_KEY, $templates_to_save ) ) {
+			return new WP_Error( 've_seo_settings_save_failed', 'Could not save metadata templates.', array( 'status' => 500 ) );
 		}
 
 		return true;
