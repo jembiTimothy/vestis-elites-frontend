@@ -261,5 +261,63 @@
 		document.getElementById(id).addEventListener('input', updateEntityPreview);
 	});
 
+
+	function renderDuplicateGroups(container, headingText, groups) {
+		var heading = document.createElement('h4');
+		heading.textContent = headingText + ' (' + groups.length + ')';
+		container.appendChild(heading);
+		if (!groups.length) {
+			var empty = document.createElement('p');
+			empty.textContent = 'No duplicate groups found.';
+			container.appendChild(empty);
+			return;
+		}
+		groups.forEach(function (group) {
+			var section = document.createElement('section');
+			var label = document.createElement('p');
+			label.textContent = group.count + ' entities share: ' + group.value;
+			section.appendChild(label);
+			var list = document.createElement('ul');
+			group.items.forEach(function (entity) {
+				var item = document.createElement('li');
+				var link = document.createElement('a');
+				link.textContent = entity.title + ' (' + entity.type + ', #' + entity.id + ')';
+				link.href = entity.permalink;
+				link.target = '_blank';
+				link.rel = 'noopener noreferrer';
+				item.appendChild(link);
+				list.appendChild(item);
+			});
+			section.appendChild(list);
+			container.appendChild(section);
+		});
+	}
+
+	var auditButton = document.getElementById('ve-seo-run-audit');
+	if (auditButton) {
+		auditButton.addEventListener('click', function () {
+			var panel = document.getElementById('ve-seo-audit-results');
+			auditButton.disabled = true;
+			panel.textContent = 'Scanning published content in bounded batches…';
+			request(VESEOAdmin.auditUrl, 'GET').then(function (report) {
+				panel.textContent = '';
+				var summary = document.createElement('p');
+				summary.textContent = 'Scanned ' + report.scanned + ' published entities. Duplicate title groups: ' +
+					report.duplicate_title_count + '. Duplicate description groups: ' + report.duplicate_description_count +
+					'.' + (report.truncated ? ' Scan reached the safety limit; additional content remains unscanned.' : '');
+				panel.appendChild(summary);
+				renderDuplicateGroups(panel, 'Duplicate SEO titles', report.duplicate_title_groups || []);
+				renderDuplicateGroups(panel, 'Duplicate meta descriptions', report.duplicate_description_groups || []);
+				var note = document.createElement('p');
+				note.textContent = report.note || 'Review duplicate groups before changing metadata.';
+				panel.appendChild(note);
+			}).catch(function (error) {
+				panel.textContent = error.message || 'The metadata audit could not be completed.';
+			}).finally(function () {
+				auditButton.disabled = false;
+			});
+		});
+	}
+
 	loadGlobalSettings();
 }());
