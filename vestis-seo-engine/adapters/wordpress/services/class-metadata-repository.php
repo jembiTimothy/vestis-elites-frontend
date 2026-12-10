@@ -25,7 +25,7 @@ final class VE_SEO_WordPress_Metadata_Repository implements VE_SEO_Core_Metadata
 	}
 
 	public function save( $entity_type, $entity_id, VE_SEO_Core_Metadata $metadata ) {
-		return (bool) $this->settings->set( $this->build_key( $entity_type, $entity_id ), $metadata->to_array() );
+		return (bool) $this->settings->set( $this->build_key( $entity_type, $entity_id ), $metadata->to_storage_array() );
 	}
 
 	public function delete( $entity_type, $entity_id ) {
