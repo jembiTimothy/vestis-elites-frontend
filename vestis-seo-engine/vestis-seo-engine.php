@@ -35,6 +35,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-st
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-repository.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-content-context-provider.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-service.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-settings-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-output-policy.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/lifecycle/class-engine.php';
