@@ -46,7 +46,7 @@ final class VE_SEO_Core_Schema_Document {
 	/** @return string|false */
 	public function to_json() {
 		if ( function_exists( 'wp_json_encode' ) ) {
-			return wp_json_encode( $this->graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			return wp_json_encode( $this->graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 		}
 		return json_encode( $this->graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	}
