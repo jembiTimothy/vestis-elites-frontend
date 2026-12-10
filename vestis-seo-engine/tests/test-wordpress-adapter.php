@@ -167,6 +167,7 @@ ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $entities_route_key ] ), 'content
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ) && 2 === count( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ), 'entity metadata route registers protected read and write methods' );
 $audit_route_key = 've-seo/v1/audit/metadata';
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $audit_route_key ] ), 'site-wide metadata audit route registers' );
+$GLOBALS['ve_wp_can_manage'] = false;
 ve_wp_assert( false === call_user_func( $GLOBALS['ve_wp_routes'][ $audit_route_key ]['permission_callback'] ), 'site-wide metadata audit denies non-administrators' );
 $GLOBALS['ve_wp_can_manage'] = true;
 $GLOBALS['ve_wp_query_posts'] = array(
