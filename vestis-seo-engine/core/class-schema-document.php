@@ -25,6 +25,14 @@ final class VE_SEO_Core_Schema_Document {
 			$clean['@context'] = self::CONTEXT;
 			$normalized[] = $clean;
 		}
+		// Top-level graph nodes represent entities; each declared identity must be unique.
+		$identities = array();
+		foreach ( $normalized as $node ) {
+			if ( array_key_exists( '@id', $node ) ) {
+				if ( ! is_string( $node['@id'] ) || '' === trim( $node['@id'] ) || isset( $identities[ $node['@id'] ] ) ) { return false; }
+				$identities[ $node['@id'] ] = true;
+			}
+		}
 		return new self( array( '@context' => self::CONTEXT, '@graph' => $normalized ) );
 	}
 
