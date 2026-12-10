@@ -14,6 +14,7 @@ final class VE_SEO_Test_DB {
 	public $last_query = '';
 	public $last_insert = array();
 	public $row = null;
+	public $query_result = 1;
 	public function prepare( $query, ...$args ) {
 		foreach ( $args as $arg ) {
 			$replacement = is_numeric( $arg ) ? (string) $arg : "'" . addslashes( (string) $arg ) . "'";
@@ -21,7 +22,7 @@ final class VE_SEO_Test_DB {
 		}
 		return $query;
 	}
-	public function query( $query ) { $this->last_query = $query; return 1; }
+	public function query( $query ) { $this->last_query = $query; return $this->query_result; }
 	public function get_row( $query, $format ) { $this->last_query = $query; return $this->row; }
 	public function delete( $table, $where, $formats ) { return 1; }
 	public function insert( $table, $data, $formats ) { $this->last_insert = $data; return 1; }
@@ -70,6 +71,18 @@ $wpdb->row = array( 'option_value' => '{"enabled":true,"count":3}' );
 ve_assert( array( 'enabled' => true, 'count' => 3 ) === $settings->get( 'feature_flags' ), 'settings repository decodes stored JSON' );
 $wpdb->row = null;
 ve_assert( 'fallback' === $settings->get( 'missing', 'fallback' ), 'settings repository returns supplied defaults' );
+$wpdb->row = array( 'option_value' => '{invalid-json' );
+ve_assert( 'safe-default' === $settings->get( 'corrupt', 'safe-default' ), 'settings repository safely falls back for corrupt stored JSON' );
+$wpdb->row = null;
+$resource = fopen( 'php://memory', 'r' );
+ve_assert( false === $settings->set( 'unencodable', $resource ), 'settings repository rejects values that cannot be JSON encoded' );
+fclose( $resource );
+$wpdb->query_result = false;
+ve_assert( false === $settings->set( 'database_failure', 'value' ), 'settings repository reports database write failures' );
+$wpdb->query_result = 1;
+$invalid_key_rejected = false;
+try { $settings->get( '!!!' ); } catch ( InvalidArgumentException $exception ) { $invalid_key_rejected = true; }
+ve_assert( true === $invalid_key_rejected, 'settings repository rejects keys that normalize to an empty value' );
 ve_assert( true === $settings->delete( 'site_title' ), 'settings repository deletes by normalized key' );
 VE_SEO_Engine_Logger::log( 'security_event', array( 'access_token' => 'do-not-store', 'nested' => array( 'password' => 'hidden', 'safe' => 'visible' ) ), 'warning' );
 $context = json_decode( $wpdb->last_insert['context'], true );
