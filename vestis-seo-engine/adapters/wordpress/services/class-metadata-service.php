@@ -58,6 +58,32 @@ final class VE_SEO_WordPress_Metadata_Service {
 				return new WP_Error( 've_seo_invalid_metadata_group', 'Nested metadata fields must be objects.', array( 'status' => 400 ) );
 			}
 		}
+		$nested_rules = array(
+			'robots' => array( 'index' => 'bool', 'follow' => 'bool', 'noarchive' => 'bool', 'nosnippet' => 'bool' ),
+			'open_graph' => array( 'title' => 300, 'description' => 1000, 'image' => 'url' ),
+			'twitter' => array( 'card' => 'card', 'title' => 300, 'description' => 1000, 'image' => 'url' ),
+		);
+		foreach ( $nested_rules as $group => $rules ) {
+			if ( ! isset( $payload[ $group ] ) ) { continue; }
+			foreach ( $payload[ $group ] as $key => $value ) {
+				if ( ! array_key_exists( $key, $rules ) ) {
+					return new WP_Error( 've_seo_invalid_metadata_field', 'The nested metadata payload contains an unsupported field.', array( 'status' => 400 ) );
+				}
+				$rule = $rules[ $key ];
+				if ( 'bool' === $rule && ! is_bool( $value ) ) {
+					return new WP_Error( 've_seo_invalid_metadata_value', 'Robots directives must be boolean values.', array( 'status' => 400 ) );
+				}
+				if ( is_int( $rule ) && ( ! is_string( $value ) || strlen( $value ) > $rule ) ) {
+					return new WP_Error( 've_seo_invalid_metadata_value', 'Social metadata text must be a string within its permitted length.', array( 'status' => 400 ) );
+				}
+				if ( 'url' === $rule && ( ! is_string( $value ) || ( '' !== $value && ( ! in_array( strtolower( (string) parse_url( $value, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true ) || false === filter_var( $value, FILTER_VALIDATE_URL ) ) ) ) {
+					return new WP_Error( 've_seo_invalid_metadata_url', 'Social image URLs must be valid HTTP or HTTPS URLs.', array( 'status' => 400 ) );
+				}
+				if ( 'card' === $rule && ( ! is_string( $value ) || ! in_array( $value, array( 'summary', 'summary_large_image', 'app', 'player' ), true ) ) ) {
+					return new WP_Error( 've_seo_invalid_metadata_value', 'Unsupported Twitter card type.', array( 'status' => 400 ) );
+				}
+			}
+		}
 		if ( array_key_exists( 'canonical_url', $payload ) && '' !== $payload['canonical_url'] ) {
 			$url = is_string( $payload['canonical_url'] ) ? $payload['canonical_url'] : '';
 			$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
