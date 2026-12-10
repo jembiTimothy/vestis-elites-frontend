@@ -11,13 +11,17 @@
 		titleTemplate: document.getElementById('ve-seo-title-template'),
 		descriptionTemplate: document.getElementById('ve-seo-description-template')
 	};
+	var entitySearch = document.getElementById('ve-seo-entity-search');
+	var entityResults = document.getElementById('ve-seo-entity-results');
+	var entityEditor = document.getElementById('ve-seo-entity-editor');
+	var selectedEntity = null;
 
 	function setStatus(message, isError) {
 		status.textContent = message;
 		status.setAttribute('aria-invalid', isError ? 'true' : 'false');
 	}
 
-	function request(method, body) {
+	function request(url, method, body) {
 		var options = {
 			method: method,
 			credentials: 'same-origin',
@@ -27,7 +31,7 @@
 			options.headers['Content-Type'] = 'application/json';
 			options.body = JSON.stringify(body);
 		}
-		return fetch(VESEOAdmin.apiUrl, options).then(function (response) {
+		return fetch(url, options).then(function (response) {
 			return response.json().then(function (data) {
 				if (!response.ok) throw new Error(data.message || VESEOAdmin.strings.saveError);
 				return data;
@@ -35,7 +39,7 @@
 		});
 	}
 
-	function populate(data) {
+	function populateGlobal(data) {
 		var defaults = data.global_defaults || {};
 		var templates = data.templates || {};
 		fields.defaultTitle.value = defaults.title || '';
@@ -44,19 +48,20 @@
 		fields.descriptionTemplate.value = templates.description || '';
 	}
 
-	setStatus(VESEOAdmin.strings.loading, false);
-	request('GET').then(populate).then(function () {
-		setStatus('', false);
-	}).catch(function () {
-		setStatus(VESEOAdmin.strings.loadError, true);
-	});
+	function loadGlobalSettings() {
+		setStatus(VESEOAdmin.strings.loading, false);
+		request(VESEOAdmin.apiUrl, 'GET').then(populateGlobal).then(function () {
+			setStatus('', false);
+		}).catch(function () {
+			setStatus(VESEOAdmin.strings.loadError, true);
+		});
+	}
 
 	form.addEventListener('submit', function (event) {
 		event.preventDefault();
 		var submit = form.querySelector('[type="submit"]');
 		submit.disabled = true;
 		setStatus(VESEOAdmin.strings.saving, false);
-
 		var payload = {
 			global_defaults: {
 				title: fields.defaultTitle.value,
@@ -67,9 +72,8 @@
 				description: fields.descriptionTemplate.value
 			}
 		};
-
-		request('POST', payload).then(function (data) {
-			populate(data);
+		request(VESEOAdmin.apiUrl, 'POST', payload).then(function (data) {
+			populateGlobal(data);
 			setStatus(VESEOAdmin.strings.saved, false);
 		}).catch(function (error) {
 			setStatus(error.message || VESEOAdmin.strings.saveError, true);
@@ -77,4 +81,82 @@
 			submit.disabled = false;
 		});
 	});
+
+	function loadEntity(entity) {
+		selectedEntity = entity;
+		entityEditor.hidden = true;
+		entityResults.textContent = 'Loading ' + entity.title + '…';
+		request(VESEOAdmin.metadataUrl + encodeURIComponent(entity.id), 'GET').then(function (data) {
+			document.getElementById('ve-seo-entity-heading').textContent = entity.title + ' (' + entity.type + ')';
+			document.getElementById('ve-seo-entity-context').textContent = data.permalink || entity.permalink || '';
+			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
+			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
+			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
+			entityEditor.hidden = false;
+			entityResults.textContent = '';
+			setStatus(VESEOAdmin.strings.entityLoaded, false);
+		}).catch(function (error) {
+			entityResults.textContent = error.message || VESEOAdmin.strings.searchError;
+		});
+	}
+
+	document.getElementById('ve-seo-entity-search-button').addEventListener('click', function () {
+		var term = entitySearch.value.trim();
+		entityResults.textContent = '';
+		entityEditor.hidden = true;
+		if (term.length < 2) {
+			entityResults.textContent = 'Enter at least two characters.';
+			return;
+		}
+		request(VESEOAdmin.entitiesUrl + '?search=' + encodeURIComponent(term), 'GET').then(function (items) {
+			if (!items.length) {
+				entityResults.textContent = VESEOAdmin.strings.noResults;
+				return;
+			}
+			var list = document.createElement('ul');
+			items.forEach(function (item) {
+				var li = document.createElement('li');
+				var button = document.createElement('button');
+				button.type = 'button';
+				button.className = 'button-link';
+				button.textContent = item.title + ' — ' + item.type + ' (#' + item.id + ')';
+				button.addEventListener('click', function () { loadEntity(item); });
+				li.appendChild(button);
+				list.appendChild(li);
+			});
+			entityResults.appendChild(list);
+		}).catch(function () {
+			entityResults.textContent = VESEOAdmin.strings.searchError;
+		});
+	});
+
+	entitySearch.addEventListener('keydown', function (event) {
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			document.getElementById('ve-seo-entity-search-button').click();
+		}
+	});
+
+	document.getElementById('ve-seo-entity-save').addEventListener('click', function () {
+		if (!selectedEntity) return;
+		var button = this;
+		button.disabled = true;
+		var payload = {
+			title: document.getElementById('ve-seo-entity-title').value,
+			description: document.getElementById('ve-seo-entity-description').value,
+			canonical_url: document.getElementById('ve-seo-entity-canonical').value
+		};
+		request(VESEOAdmin.metadataUrl + encodeURIComponent(selectedEntity.id), 'POST', payload).then(function (data) {
+			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
+			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
+			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
+			setStatus(VESEOAdmin.strings.entitySaved, false);
+		}).catch(function (error) {
+			setStatus(error.message || VESEOAdmin.strings.saveError, true);
+		}).finally(function () {
+			button.disabled = false;
+		});
+	});
+
+	loadGlobalSettings();
 }());
