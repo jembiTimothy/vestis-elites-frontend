@@ -62,11 +62,66 @@ final class VE_SEO_WordPress_Schema_Service {
 				$nodes[] = $product_node;
 			}
 		}
-		$nodes[] = array( '@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => array(
-			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site_url ),
-			array( '@type' => 'ListItem', 'position' => 2, 'name' => $title, 'item' => $url ),
-		) );
+		$nodes[] = array( '@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $this->get_breadcrumb_items( $post, $site_url, $title, $url ) );
 		$document = VE_SEO_Core_Schema_Document::from_graph( $nodes );
 		return $document ? $document : null;
 	}
+	/**
+	 * Build a bounded, hierarchical breadcrumb trail for supported published content.
+	 *
+	 * @param WP_Post $post Published entity.
+	 * @param string  $site_url Home URL.
+	 * @param string  $title Entity title.
+	 * @param string  $url Entity permalink.
+	 * @return array Schema ListItem nodes.
+	 */
+	private function get_breadcrumb_items( $post, $site_url, $title, $url ) {
+		$trail = array( array( 'name' => 'Home', 'url' => $site_url ) );
+		if ( 'page' === $post->post_type ) {
+			$ancestors = array_reverse( get_post_ancestors( $post ) );
+			foreach ( array_slice( $ancestors, -8 ) as $ancestor_id ) {
+				$ancestor = get_post( $ancestor_id );
+				$ancestor_url = get_permalink( $ancestor_id );
+				if ( $ancestor && 'publish' === $ancestor->post_status && $ancestor_url ) {
+					$trail[] = array( 'name' => wp_strip_all_tags( get_the_title( $ancestor ) ), 'url' => esc_url_raw( $ancestor_url, array( 'http', 'https' ) ) );
+				}
+			}
+		} elseif ( 'post' === $post->post_type && function_exists( 'get_the_category' ) ) {
+				$terms = get_the_category( $post->ID );
+				if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+					$term = reset( $terms );
+					$term_ids = array_reverse( get_ancestors( $term->term_id, 'category', 'taxonomy' ) );
+					$term_ids[] = $term->term_id;
+					foreach ( array_slice( $term_ids, -8 ) as $term_id ) {
+						$ancestor_term = get_term( $term_id, 'category' );
+						$term_url = get_term_link( $term_id, 'category' );
+						if ( $ancestor_term && ! is_wp_error( $term_url ) ) {
+							$trail[] = array( 'name' => wp_strip_all_tags( $ancestor_term->name ), 'url' => esc_url_raw( $term_url, array( 'http', 'https' ) ) );
+						}
+					}
+				}
+		} elseif ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
+				$terms = get_the_terms( $post->ID, 'product_cat' );
+				if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+					$term = reset( $terms );
+					$term_ids = array_reverse( get_ancestors( $term->term_id, 'product_cat', 'taxonomy' ) );
+					$term_ids[] = $term->term_id;
+					foreach ( array_slice( $term_ids, -8 ) as $term_id ) {
+						$ancestor_term = get_term( $term_id, 'product_cat' );
+						$term_url = get_term_link( $term_id, 'product_cat' );
+						if ( $ancestor_term && ! is_wp_error( $term_url ) ) {
+							$trail[] = array( 'name' => wp_strip_all_tags( $ancestor_term->name ), 'url' => esc_url_raw( $term_url, array( 'http', 'https' ) ) );
+						}
+					}
+				}
+		}
+		$trail[] = array( 'name' => $title, 'url' => $url );
+		$items = array();
+		foreach ( $trail as $index => $crumb ) {
+			if ( empty( $crumb['url'] ) ) { continue; }
+			$items[] = array( '@type' => 'ListItem', 'position' => count( $items ) + 1, 'name' => $crumb['name'], 'item' => $crumb['url'] );
+		}
+		return $items;
+	}
+
 }
