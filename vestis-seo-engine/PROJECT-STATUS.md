@@ -20,7 +20,7 @@
 | 1 | Existing website and SEO audit | Complete | Initial site and technical review | Audit findings and constraints recorded |
 | 2 | Independent engine architecture | Complete | Phase 1 findings | Portable architecture and separation from existing frontend plugin documented |
 | 3 | Core engine and service separation | Complete | Phase 2 architecture | Core contracts, module lifecycle, metadata model/resolution and isolated tests pass |
-| 4 | WordPress adapter integration | Active — supporting | Phases 2–3 | Bootstrap, persistence, REST permissions, lifecycle and WordPress integration tests pass; staging compatibility verified before rollout |
+| 4 | WordPress adapter integration | Supporting | Phases 2–3 | Bootstrap, persistence, REST permissions, lifecycle and WordPress integration tests pass; staging compatibility verified before rollout |
 | 5 | Metadata management | Verification | Phase 4 adapter foundation | Settings, templates, entity overrides, canonical/robots/social metadata, quality analysis and duplicate audit pass regression and permission tests; behavior documented |
 | 6 | Schema management | Active — primary | Phases 2–4 | Schema settings default off; organization identity validated; Article/Page/Product graphs tested; taxonomy-aware breadcrumbs; preview endpoint and dashboard; duplicate/conflict diagnostics; output requires explicit ownership and opt-in; rich-result validation procedure documented |
 | 7 | Sitemap, robots and indexing | Pending | Phase 4 and metadata/schema ownership model | Valid sitemap/index rules, safe robots behavior, exclusions and bounded generation tests |
@@ -43,8 +43,8 @@ The development branch currently contains:
 - Portable metadata model, resolver, template renderer and quality analyzer.
 - WordPress settings/persistence, metadata service, admin UI and administrator-protected REST endpoints.
 - Bounded read-only duplicate metadata audit.
-- Portable schema document model with allow-listed types, bounded graph/depth and script-context-safe JSON serialization.
-- WordPress schema graph builder for published pages, posts and WooCommerce products.
+- Portable schema document model with allow-listed types, bounded graph/depth, unique top-level `@id` validation and script-context-safe JSON serialization.
+- WordPress schema graph builder for published pages, posts and WooCommerce products; administrator-only schema settings and read-only preview REST endpoints.
 - Fail-closed schema output adapter using the shared ownership/Rank Math conflict policy; output remains disabled by default.
 - Automated CI coverage for core, adapter, database and schema behavior, as reported by the latest verified run in the project log.
 
@@ -52,14 +52,13 @@ This snapshot is not equivalent to a staging installation or production deployme
 
 ## Immediate task queue
 ### Primary — Phase 6: Schema management
-1. Inspect settings storage and validation contracts before extending them.
-2. Add schema settings with schema_enabled defaulting to false and validated organization identity fields.
-3. Add an administrator-only, read-only schema preview endpoint.
-4. Add dashboard controls and explicit output/conflict status.
-5. Add duplicate @id validation and schema conflict diagnostics.
-6. Replace placeholder breadcrumbs with content-type-aware page hierarchy and taxonomy trails.
-7. Independently test WebPage, Article and Product graphs.
-8. Document rich-result validation and staging acceptance procedure.
+1. Add dashboard controls for schema opt-in, organization identity, preview and output/conflict status.
+2. Replace placeholder breadcrumbs with content-type-aware page hierarchy and taxonomy trails.
+3. Expand independent WebPage, Article and Product graph tests, including non-published and missing-entity behavior.
+4. Add actionable schema conflict/validation diagnostics to the preview response.
+5. Document rich-result validation and staging acceptance procedure.
+
+Completed in the current development cycle: schema settings default off; organization identity validation; administrator-only settings and preview REST endpoints; preview non-mutation test; duplicate top-level `@id` validation and regression coverage.
 
 ### Supporting — Phase 4
 - Change bootstrap/REST/admin integration only where required for the Phase 6 deliverables.
@@ -74,4 +73,9 @@ This snapshot is not equivalent to a staging installation or production deployme
 - Every change must pass PHP syntax checks, JavaScript syntax checks where applicable, isolated core/adapter tests and database tests.
 - Review CI logs and commit contents before reporting completion.
 - Record commit SHA and workflow run for material milestones.
+
+## Latest verification log
+- `1a9f486220ac2a90f4327d1884dc362d3d2e02a1` — schema preview test now injects an in-memory settings store; workflow run `48516054798` passed.
+- `d46f7ea9fa8c73e865b467759c3cd1ea5b180094` — duplicate top-level schema identity validation and regression tests; workflow run `48516224571` passed.
+- Latest CI confirms PHP syntax, metadata administration JavaScript syntax, isolated core/adapter tests and database tests pass. No staging or production deployment has occurred.
 - No merge, production deployment, Rank Math deactivation or output ownership change without explicit approval.
