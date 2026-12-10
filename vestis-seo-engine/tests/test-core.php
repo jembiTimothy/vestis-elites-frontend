@@ -95,6 +95,7 @@ ve_assert( 'warning' === $wpdb->last_insert['level'], 'logger preserves supporte
 
 // Metadata value-object contract and normalization.
 require_once __DIR__ . '/../core/class-metadata.php';
+require_once __DIR__ . '/../core/class-metadata-template-renderer.php';
 require_once __DIR__ . '/../core/class-metadata-resolver.php';
 require_once __DIR__ . '/../core/contracts/interface-metadata-repository.php';
 $metadata = VE_SEO_Core_Metadata::from_array( array(
@@ -170,6 +171,25 @@ ve_assert( false === $resolved['robots']['index'] && true === $resolved['robots'
 ve_assert( 'https://vestiselites.com.ng/suit-social.jpg' === $resolved['open_graph']['image'], 'entity social image overrides global image' );
 ve_assert( 'Vestis Elites' === $resolved['open_graph']['title'], 'entity social metadata inherits omitted global fields' );
 ve_assert( 'Vestis Elites | Premium Menswear' === $metadata_resolver->resolve( 'page', 51 )->get( 'title' ), 'global defaults apply when an entity has no overrides' );
+
+
+$metadata_store->set( 'metadata_templates', array(
+	'title' => '{title} | {site_name}',
+	'description' => '{excerpt} Shop {product_name} in {category}. SKU: {sku}',
+) );
+$template_context = array(
+	'title' => 'Linen Two-Piece',
+	'site_name' => 'Vestis Elites',
+	'excerpt' => 'A refined summer tailoring option.',
+	'product_name' => 'Linen Two-Piece',
+	'category' => 'Suits',
+	'sku' => 'VE-001',
+);
+$template_resolved = $metadata_resolver->resolve( 'product', 52, $template_context )->to_array();
+ve_assert( 'Linen Two-Piece | Vestis Elites' === $template_resolved['title'], 'metadata templates render supported content tokens' );
+ve_assert( false !== strpos( $template_resolved['description'], 'VE-001' ), 'metadata templates render product-specific context tokens' );
+$missing_token_result = ( new VE_SEO_Core_Metadata_Template_Renderer() )->render( '{title} | {missing_token}', array( 'title' => '<b>Clean title</b>' ) );
+ve_assert( 'Clean title' === $missing_token_result, 'metadata templates strip markup and remove unresolved tokens' );
 
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
