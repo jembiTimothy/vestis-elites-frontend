@@ -177,6 +177,12 @@ $policy_without_rank_math = new VE_SEO_WordPress_Metadata_Output_Policy( $policy
 ve_assert( true === $policy_without_rank_math->can_render(), 'metadata output requires explicit engine ownership and no detected Rank Math' );
 $policy_settings->set( VE_SEO_WordPress_Metadata_Output_Policy::SETTING_KEY, 'unknown-owner' );
 ve_assert( false === ( new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false ) )->can_render(), 'unknown metadata ownership values fail closed' );
+$schema_output_disabled = new VE_SEO_WordPress_Schema_Output( null, new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false ) );
+ob_start();
+$schema_output_disabled->render();
+$disabled_schema_markup = ob_get_clean();
+ve_assert( '' === $disabled_schema_markup, 'schema output emits nothing when engine ownership is disabled or invalid' );
+
 
 
 $global_defaults = array(
@@ -254,7 +260,7 @@ $schema_array = $schema->to_array();
 ve_assert( 'https://schema.org' === $schema_array['@context'] && 2 === count( $schema_array['@graph'] ), 'schema document fixes the Schema.org context and preserves graph nodes' );
 ve_assert( false === $schema_array['@graph'][1]['offers']['eligible'], 'schema document preserves explicit boolean false values' );
 $schema_json = $schema->to_json();
-ve_assert( is_string( $schema_json ) && false !== strpos( $schema_json, '\\u003C' ) === false, 'schema JSON serialization returns a valid string' );
+ve_assert( is_string( $schema_json ) && false !== strpos( $schema_json, '@graph' ), 'schema JSON serialization returns a valid graph string' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'UnsupportedType', 'name' => 'Invalid' ) ) ), 'schema document rejects unsupported schema types' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Product', 'name' => new stdClass() ) ) ), 'schema document rejects non-serializable object values' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array() ), 'schema document rejects an empty graph' );
