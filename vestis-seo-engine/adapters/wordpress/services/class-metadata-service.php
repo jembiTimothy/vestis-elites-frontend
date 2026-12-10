@@ -45,6 +45,19 @@ final class VE_SEO_WordPress_Metadata_Service {
 		if ( empty( $payload ) ) {
 			return new WP_Error( 've_seo_empty_metadata', 'At least one metadata override is required.', array( 'status' => 400 ) );
 		}
+		foreach ( array( 'title' => 300, 'description' => 1000 ) as $field => $max_length ) {
+			if ( array_key_exists( $field, $payload ) && ( ! is_string( $payload[ $field ] ) || strlen( $payload[ $field ] ) > $max_length ) ) {
+				return new WP_Error( 've_seo_invalid_metadata_text', 'Metadata text fields must be strings within their permitted length.', array( 'status' => 400 ) );
+			}
+		}
+		if ( array_key_exists( 'canonical_url', $payload ) && ! is_string( $payload['canonical_url'] ) ) {
+			return new WP_Error( 've_seo_invalid_canonical', 'Canonical URL must be a string.', array( 'status' => 400 ) );
+		}
+		foreach ( array( 'robots', 'open_graph', 'twitter' ) as $field ) {
+			if ( array_key_exists( $field, $payload ) && ! is_array( $payload[ $field ] ) ) {
+				return new WP_Error( 've_seo_invalid_metadata_group', 'Nested metadata fields must be objects.', array( 'status' => 400 ) );
+			}
+		}
 		if ( array_key_exists( 'canonical_url', $payload ) && '' !== $payload['canonical_url'] ) {
 			$url = is_string( $payload['canonical_url'] ) ? $payload['canonical_url'] : '';
 			$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
