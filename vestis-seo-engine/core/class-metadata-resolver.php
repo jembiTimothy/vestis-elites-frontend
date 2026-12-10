@@ -7,10 +7,12 @@ final class VE_SEO_Core_Metadata_Resolver {
 
 	private $settings;
 	private $repository;
+	private $template_renderer;
 
 	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings, VE_SEO_Core_Metadata_Repository_Interface $repository ) {
 		$this->settings = $settings;
 		$this->repository = $repository;
+		$this->template_renderer = new VE_SEO_Core_Metadata_Template_Renderer();
 	}
 
 	/**
@@ -21,11 +23,11 @@ final class VE_SEO_Core_Metadata_Resolver {
 	 *
 	 * @return VE_SEO_Core_Metadata
 	 */
-	public function resolve( $entity_type, $entity_id ) {
+	public function resolve( $entity_type, $entity_id, array $context = array() ) {
 		$defaults = $this->settings->get( self::GLOBAL_DEFAULTS_KEY, array() );
 		$global = VE_SEO_Core_Metadata::from_array( is_array( $defaults ) ? $defaults : array() );
 		$entity = $this->repository->get( $entity_type, $entity_id );
-		if ( ! $entity instanceof VE_SEO_Core_Metadata ) { return $global; }
+		if ( ! $entity instanceof VE_SEO_Core_Metadata ) { $entity = VE_SEO_Core_Metadata::from_array( array() ); }
 
 		$merged = $global->to_array();
 		foreach ( array( 'title', 'description', 'canonical_url' ) as $field ) {
@@ -46,6 +48,16 @@ final class VE_SEO_Core_Metadata_Resolver {
 			}
 			$merged[ $group ] = $group_values;
 		}
-		return VE_SEO_Core_Metadata::from_array( $merged );
+		$resolved = VE_SEO_Core_Metadata::from_array( $merged )->to_array();
+		$templates = $this->settings->get( 'metadata_templates', array() );
+		if ( is_array( $templates ) ) {
+			if ( isset( $templates['title'] ) && is_string( $templates['title'] ) && ( ! $entity->has( 'title' ) || '' === $entity->get( 'title' ) ) ) {
+				$resolved['title'] = $this->template_renderer->render( $templates['title'], $context );
+			}
+			if ( isset( $templates['description'] ) && is_string( $templates['description'] ) && ( ! $entity->has( 'description' ) || '' === $entity->get( 'description' ) ) ) {
+				$resolved['description'] = $this->template_renderer->render( $templates['description'], $context );
+			}
+		}
+		return VE_SEO_Core_Metadata::from_array( $resolved );
 	}
 }
