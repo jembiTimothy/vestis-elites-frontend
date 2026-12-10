@@ -7,6 +7,12 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'WP_REST_Server_READABLE', 'GET' );
 class WP_REST_Server { const READABLE = 'GET'; }
 class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
+final class VE_SEO_WP_Test_Settings implements VE_SEO_Core_Settings_Store_Interface {
+	public $values = array();
+	public function get( $key, $default = null ) { return $this->values[ $key ] ?? $default; }
+	public function set( $key, $value ) { $this->values[ $key ] = $value; return true; }
+	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
+}
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { $body = $this->params; unset( $body['id'], $body['search'] ); return $body; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
 class WP_Query { public $posts = array(); public function __construct( $args ) { $source = isset( $GLOBALS['ve_wp_query_posts'] ) ? $GLOBALS['ve_wp_query_posts'] : array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); $offset = ( (int) ( $args['paged'] ?? 1 ) - 1 ) * (int) ( $args['posts_per_page'] ?? 10 ); $this->posts = array_slice( $source, $offset, (int) ( $args['posts_per_page'] ?? 10 ) ); } }
@@ -85,7 +91,7 @@ ve_wp_assert( 'Linen Two-Piece' === $context['product_name'] && 'VE-042' === $co
 ve_wp_assert( 'Suits' === $context['category'] && '' !== $context['excerpt'], 'content context provider supplies product category and fallback excerpt' );
 ve_wp_assert( '' === $context_provider->get_permalink( 999 ), 'content context provider safely handles missing entities' );
 ve_wp_assert( 'https://vestiselites.com.ng/product/linen-two-piece/' === $context_provider->get_permalink( 42 ), 'content context provider returns a validated entity permalink' );
-$schema_service = new VE_SEO_WordPress_Schema_Service( $context_provider );
+$schema_service = new VE_SEO_WordPress_Schema_Service( $context_provider, new VE_SEO_WP_Test_Settings() );
 $product_schema = $schema_service->build_for_post( 42 );
 ve_wp_assert( $product_schema instanceof VE_SEO_Core_Schema_Document, 'WordPress schema adapter builds a product schema graph for published WooCommerce products' );
 $product_schema_types = array_map( function( $node ) { return $node['@type']; }, $product_schema->to_array()['@graph'] );
