@@ -127,6 +127,8 @@ final class VE_SEO_WP_Settings_Memory implements VE_SEO_Core_Settings_Store_Inte
 	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
 }
 $settings_memory = new VE_SEO_WP_Settings_Memory();
+$test_rest_controller = new VE_SEO_Engine_REST_Controller( $settings_memory );
+$test_rest_controller->register_routes();
 $metadata_settings_service = new VE_SEO_WordPress_Metadata_Settings_Service( $settings_memory );
 $settings_saved = $metadata_settings_service->update_settings( array(
 	'global_defaults' => array( 'title' => 'Vestis Elites | Premium Menswear', 'canonical_url' => 'https://vestiselites.com.ng/' ),
