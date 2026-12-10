@@ -19,7 +19,7 @@ final class VE_SEO_WordPress_Schema_Settings_Service {
 		$saved = is_array( $saved ) ? $saved : array();
 		return array(
 			'enabled' => isset( $saved['enabled'] ) && true === $saved['enabled'],
-			'organization_name' => isset( $saved['organization_name'] ) && is_string( $saved['organization_name'] ) ? $saved['organization_name'] : wp_strip_all_tags( (string) get_bloginfo( 'name' ) ),
+			'organization_name' => isset( $saved['organization_name'] ) && is_string( $saved['organization_name'] ) ? $saved['organization_name'] : ( function_exists( 'wp_strip_all_tags' ) ? wp_strip_all_tags( (string) get_bloginfo( 'name' ) ) : strip_tags( (string) get_bloginfo( 'name' ) ) ),
 			'organization_url' => isset( $saved['organization_url'] ) && is_string( $saved['organization_url'] ) ? $saved['organization_url'] : esc_url_raw( home_url( '/' ), array( 'http', 'https' ) ),
 			'logo_url' => isset( $saved['logo_url'] ) && is_string( $saved['logo_url'] ) ? $saved['logo_url'] : '',
 			'same_as' => isset( $saved['same_as'] ) && is_array( $saved['same_as'] ) ? $saved['same_as'] : array(),
