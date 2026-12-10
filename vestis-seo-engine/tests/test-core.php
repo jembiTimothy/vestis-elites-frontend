@@ -119,7 +119,7 @@ ve_assert( 'summary_large_image' === $normalized_metadata['twitter']['card'], 'm
 
 $quality_analyzer = new VE_SEO_Core_Metadata_Quality_Analyzer();
 $weak_quality = $quality_analyzer->analyze( array() );
-ve_assert( 40 === $weak_quality['score'] && 'poor' === $weak_quality['grade'], 'metadata quality analyzer identifies missing title, description and canonical fields' );
+ve_assert( 30 === $weak_quality['score'] && 'poor' === $weak_quality['grade'] && 5 === $weak_quality['issue_count'], 'metadata quality analyzer identifies missing title, description, canonical and social fields' );
 $good_quality = $quality_analyzer->analyze( array(
 	'title' => 'Premium Bespoke Menswear and Tailoring | Vestis Elites',
 	'description' => 'Discover premium bespoke menswear, tailored suits and refined wardrobe services from Vestis Elites. Book a private consultation in Lagos today.',
