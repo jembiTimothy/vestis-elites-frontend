@@ -77,6 +77,13 @@ final class VE_SEO_WordPress_Admin_Page {
 					<label for="ve-seo-description-template"><strong><?php esc_html_e( 'Meta description template', 'vestis-seo-engine' ); ?></strong></label><br>
 					<textarea class="large-text" rows="3" id="ve-seo-description-template" maxlength="1000"></textarea>
 				</p>
+				<?php foreach ( array( 'page' => 'Pages', 'post' => 'Posts', 'product' => 'Products' ) as $type => $label ) : ?>
+					<h3><?php echo esc_html( $label ); ?></h3>
+					<p><label for="ve-seo-<?php echo esc_attr( $type ); ?>-title-template"><strong><?php esc_html_e( 'SEO title template', 'vestis-seo-engine' ); ?></strong></label><br>
+					<input class="large-text" type="text" id="ve-seo-<?php echo esc_attr( $type ); ?>-title-template" maxlength="300"></p>
+					<p><label for="ve-seo-<?php echo esc_attr( $type ); ?>-description-template"><strong><?php esc_html_e( 'Meta description template', 'vestis-seo-engine' ); ?></strong></label><br>
+					<textarea class="large-text" rows="2" id="ve-seo-<?php echo esc_attr( $type ); ?>-description-template" maxlength="1000"></textarea></p>
+				<?php endforeach; ?>
 				<p><strong><?php esc_html_e( 'Available tokens:', 'vestis-seo-engine' ); ?></strong> <code>{title}</code> <code>{site_name}</code> <code>{excerpt}</code> <code>{product_name}</code> <code>{category}</code> <code>{sku}</code></p>
 				<p><?php esc_html_e( 'Canonical URLs are generated per entity and cannot be set as a global default. Metadata output remains disabled until ownership and staging checks are completed.', 'vestis-seo-engine' ); ?></p>
 			<div class="notice notice-info inline">
