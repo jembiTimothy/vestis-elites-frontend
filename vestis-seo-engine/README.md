@@ -38,7 +38,7 @@ Not yet included:
 
 ## Metadata administration
 
-The WordPress dashboard menu **Vestis SEO** provides a native settings screen for global fallback title/description values and title/description templates. It loads only on its own admin page and communicates with the versioned REST API using the WordPress REST nonce. The endpoints require the `manage_options` capability. Templates are validated against the allow-listed token set before settings are persisted. This interface does not enable front-end output or change Rank Math ownership.
+The WordPress dashboard menu **Vestis SEO** provides a native settings screen for global fallback title/description values and title/description templates, with live search-result previews and character counts. It also searches published pages, posts and WooCommerce products, loads effective metadata and supports entity-specific title, description and canonical overrides. The editor submits only fields changed by the administrator. It loads only on its own admin page and communicates with the versioned REST API using the WordPress REST nonce. The endpoints require the `manage_options` capability. Templates are validated against the allow-listed token set before settings are persisted. This interface does not enable front-end output or change Rank Math ownership.
 
 ## Entity metadata editing
 
