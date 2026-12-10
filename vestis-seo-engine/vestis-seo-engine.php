@@ -21,6 +21,7 @@ require_once VE_SEO_ENGINE_PATH . 'core/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-settings-store.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-logger.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-metadata.php';
+require_once VE_SEO_ENGINE_PATH . 'core/class-metadata-template-renderer.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-metadata-resolver.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-metadata-repository.php';
 
