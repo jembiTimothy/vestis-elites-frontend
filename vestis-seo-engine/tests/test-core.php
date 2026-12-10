@@ -98,6 +98,7 @@ require_once __DIR__ . '/../core/class-metadata.php';
 require_once __DIR__ . '/../core/class-metadata-template-renderer.php';
 require_once __DIR__ . '/../core/class-metadata-resolver.php';
 require_once __DIR__ . '/../core/class-metadata-quality-analyzer.php';
+require_once __DIR__ . '/../core/class-schema-document.php';
 require_once __DIR__ . '/../core/contracts/interface-metadata-repository.php';
 $metadata = VE_SEO_Core_Metadata::from_array( array(
 	'title' => '  <b>Vestis Elites</b>  ',
@@ -243,6 +244,22 @@ $metadata_store->set( 'metadata_templates', array() );
 $metadata_store->set( VE_SEO_Core_Metadata_Resolver::GLOBAL_DEFAULTS_KEY, array() );
 $native_fallback = $metadata_resolver->resolve( 'page', 64, $template_context )->to_array();
 ve_assert( 'Linen Two-Piece' === $native_fallback['title'] && 'A refined summer tailoring option.' === $native_fallback['description'], 'native title and excerpt are the final metadata fallback' );
+
+$schema = VE_SEO_Core_Schema_Document::from_graph( array(
+	array( '@type' => 'Organization', '@id' => 'https://vestiselites.com.ng/#organization', 'name' => 'Vestis Elites', 'url' => 'https://vestiselites.com.ng/' ),
+	array( '@type' => 'Product', 'name' => 'Linen Two-Piece', 'offers' => array( '@type' => 'Offer', 'price' => '150000', 'availability' => 'https://schema.org/InStock', 'eligible' => false ) ),
+) );
+ve_assert( $schema instanceof VE_SEO_Core_Schema_Document, 'schema document accepts supported Organization and Product graph nodes' );
+$schema_array = $schema->to_array();
+ve_assert( 'https://schema.org' === $schema_array['@context'] && 2 === count( $schema_array['@graph'] ), 'schema document fixes the Schema.org context and preserves graph nodes' );
+ve_assert( false === $schema_array['@graph'][1]['offers']['eligible'], 'schema document preserves explicit boolean false values' );
+$schema_json = $schema->to_json();
+ve_assert( is_string( $schema_json ) && false !== strpos( $schema_json, '\\u003C' ) === false, 'schema JSON serialization returns a valid string' );
+ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'UnsupportedType', 'name' => 'Invalid' ) ) ), 'schema document rejects unsupported schema types' );
+ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Product', 'name' => new stdClass() ) ) ), 'schema document rejects non-serializable object values' );
+ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array() ), 'schema document rejects an empty graph' );
+$unsafe_schema = VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Article', 'headline' => '</script><script>alert(1)</script>' ) ) );
+ve_assert( $unsafe_schema instanceof VE_SEO_Core_Schema_Document && false !== strpos( $unsafe_schema->to_json(), '\\u003C/script\\u003E' ), 'schema JSON escapes script-closing markup to prevent HTML script-context breakout' );
 
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
