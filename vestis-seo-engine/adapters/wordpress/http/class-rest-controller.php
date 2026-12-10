@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/services/class-metadata-settings-service.php';
-require_once dirname( __DIR__, 2 ) . '/services/class-settings-store.php';
+require_once dirname( __DIR__ ) . '/services/class-settings-store.php';
 
 final class VE_SEO_Engine_REST_Controller {
 	private $metadata_settings;
