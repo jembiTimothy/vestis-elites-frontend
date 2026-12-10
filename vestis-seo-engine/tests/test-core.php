@@ -43,6 +43,7 @@ require_once __DIR__ . '/../adapters/wordpress/services/class-settings-repositor
 require_once __DIR__ . '/../adapters/wordpress/services/class-settings-store.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-logger.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-metadata-repository.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-metadata-output-policy.php';
 
 final class VE_SEO_Test_Module implements VE_SEO_Core_Module_Interface {
 	private $id;
@@ -131,6 +132,19 @@ ve_assert( true === $metadata_repository->delete( 'product', 49 ) && null === $m
 $invalid_entity_rejected = false;
 try { $metadata_repository->get( 'product', 0 ); } catch ( InvalidArgumentException $exception ) { $invalid_entity_rejected = true; }
 ve_assert( true === $invalid_entity_rejected, 'WordPress metadata adapter rejects invalid entity identifiers' );
+
+
+$policy_settings = new VE_SEO_Test_Settings_Store();
+$policy_default = new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false );
+ve_assert( false === $policy_default->can_render(), 'metadata output is disabled by default' );
+$policy_settings->set( VE_SEO_WordPress_Metadata_Output_Policy::SETTING_KEY, VE_SEO_WordPress_Metadata_Output_Policy::OWNER_ENGINE );
+$policy_with_rank_math = new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, true );
+ve_assert( false === $policy_with_rank_math->can_render(), 'metadata output remains blocked while Rank Math is detected' );
+ve_assert( true === $policy_with_rank_math->get_status()['rank_math_detected'], 'metadata policy exposes Rank Math conflict diagnostics' );
+$policy_without_rank_math = new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false );
+ve_assert( true === $policy_without_rank_math->can_render(), 'metadata output requires explicit engine ownership and no detected Rank Math' );
+$policy_settings->set( VE_SEO_WordPress_Metadata_Output_Policy::SETTING_KEY, 'unknown-owner' );
+ve_assert( false === ( new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false ) )->can_render(), 'unknown metadata ownership values fail closed' );
 
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
