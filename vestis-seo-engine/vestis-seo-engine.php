@@ -24,6 +24,7 @@ require_once VE_SEO_ENGINE_PATH . 'core/class-metadata.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-metadata-template-renderer.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-metadata-resolver.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-metadata-quality-analyzer.php';
+require_once VE_SEO_ENGINE_PATH . 'core/class-schema-document.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-metadata-repository.php';
 
 // WordPress adapter: infrastructure, persistence, HTTP and lifecycle.
@@ -38,6 +39,8 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-content-con
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-settings-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-output-policy.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-service.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-output.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/admin/class-admin-page.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/lifecycle/class-engine.php';
