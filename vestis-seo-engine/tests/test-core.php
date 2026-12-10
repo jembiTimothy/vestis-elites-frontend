@@ -220,6 +220,29 @@ ve_assert( false !== strpos( $template_resolved['description'], 'VE-001' ), 'met
 $missing_token_result = ( new VE_SEO_Core_Metadata_Template_Renderer() )->render( '{title} | {missing_token}', array( 'title' => '<b>Clean title</b>' ) );
 ve_assert( 'Clean title' === $missing_token_result, 'metadata templates strip markup and remove unresolved tokens' );
 
+$metadata_store->set( 'metadata_templates', array(
+	'title' => '{title} | Global',
+	'description' => 'Global {excerpt}',
+	'page' => array( 'title' => 'Page: {title}', 'description' => 'Page summary: {excerpt}' ),
+	'post' => array( 'title' => 'Article: {title}' ),
+	'product' => array( 'title' => 'Product: {product_name}', 'description' => 'Product {product_name} in {category} ({sku})' ),
+) );
+$page_template = $metadata_resolver->resolve( 'page', 60, $template_context )->to_array();
+$post_template = $metadata_resolver->resolve( 'post', 61, $template_context )->to_array();
+$product_template = $metadata_resolver->resolve( 'product', 62, $template_context )->to_array();
+ve_assert( 'Page: Linen Two-Piece' === $page_template['title'] && 'Page summary: A refined summer tailoring option.' === $page_template['description'], 'page-specific templates override global templates' );
+ve_assert( 'Article: Linen Two-Piece' === $post_template['title'] && 'Global A refined summer tailoring option.' === $post_template['description'], 'post-specific fields fall back independently to the generic template' );
+ve_assert( 'Product: Linen Two-Piece' === $product_template['title'] && false !== strpos( $product_template['description'], 'VE-001' ), 'product-specific templates render product context' );
+$metadata_repository->save( 'page', 60, VE_SEO_Core_Metadata::from_array( array( 'title' => 'Explicit page title' ) ) );
+$explicit_page = $metadata_resolver->resolve( 'page', 60, $template_context )->to_array();
+ve_assert( 'Explicit page title' === $explicit_page['title'] && 'Page summary: A refined summer tailoring option.' === $explicit_page['description'], 'explicit entity metadata wins while other fields continue through template resolution' );
+$metadata_store->set( 'metadata_templates', array( 'page' => array( 'title' => '   ' ), 'title' => '{title} | Generic' ) );
+$fallback_template = $metadata_resolver->resolve( 'page', 63, $template_context )->to_array();
+ve_assert( 'Linen Two-Piece | Generic' === $fallback_template['title'], 'empty type-specific templates safely fall back to the generic template' );
+$metadata_store->set( 'metadata_templates', array() );
+$native_fallback = $metadata_resolver->resolve( 'page', 64, $template_context )->to_array();
+ve_assert( 'Linen Two-Piece' === $native_fallback['title'] && 'A refined summer tailoring option.' === $native_fallback['description'], 'native title and excerpt are the final metadata fallback' );
+
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
 foreach ( $core_files as $core_file ) {
