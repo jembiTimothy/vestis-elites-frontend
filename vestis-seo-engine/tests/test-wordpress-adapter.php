@@ -37,7 +37,7 @@ function get_bloginfo( $show ) { return 'Vestis Elites'; }
 function get_the_terms( $post_id, $taxonomy ) { return 'product_cat' === $taxonomy ? array( (object) array( 'name' => 'Suits' ) ) : array(); }
 function wc_get_product( $post_id ) { return new class { public function get_name() { return 'Linen Two-Piece'; } public function get_sku() { return 'VE-042'; } }; }
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
-function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
+
 function get_permalink( $post_id ) { return 'https://vestiselites.com.ng/product/linen-two-piece/'; }
 function esc_url_raw( $url, $protocols = null ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 
