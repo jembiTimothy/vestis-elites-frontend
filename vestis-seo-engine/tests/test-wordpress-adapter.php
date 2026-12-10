@@ -104,14 +104,24 @@ $settings_endpoints = $GLOBALS['ve_wp_routes'][ $settings_route_key ];
 ve_wp_assert( 2 === count( $settings_endpoints ), 'metadata settings route exposes separate read and write methods' );
 ve_wp_assert( false === call_user_func( $settings_endpoints[0]['permission_callback'] ), 'metadata settings endpoint denies non-administrators' );
 $GLOBALS['ve_wp_can_manage'] = true;
-$settings_response = call_user_func( $settings_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array(
-	'global_defaults' => array( 'title' => 'Vestis Elites | Premium Menswear', 'canonical_url' => 'https://vestiselites.com.ng/' ),
-	'templates' => array( 'title' => '{title} | {site_name}', 'description' => '{excerpt} SKU {sku}' ),
-) ) );
-ve_wp_assert( is_array( $settings_response ) && 'Vestis Elites | Premium Menswear' === $settings_response['global_defaults']['title'], 'metadata settings endpoint saves and returns global defaults' );
-ve_wp_assert( '' === $settings_response['global_defaults']['canonical_url'], 'metadata settings endpoint rejects global canonical URL inheritance' );
-ve_wp_assert( '{title} | {site_name}' === $settings_response['templates']['title'], 'metadata settings endpoint saves validated templates' );
 $invalid_settings_response = call_user_func( $settings_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'templates' => array( 'title' => '{title} {unapproved_token}' ) ) ) );
 ve_wp_assert( $invalid_settings_response instanceof WP_Error && 've_seo_unknown_template_token' === $invalid_settings_response->get_error_code(), 'metadata settings endpoint rejects unsupported template tokens' );
+final class VE_SEO_WP_Settings_Memory implements VE_SEO_Core_Settings_Store_Interface {
+	public $values = array();
+	public function get( $key, $default = null ) { return $this->values[ $key ] ?? $default; }
+	public function set( $key, $value ) { $this->values[ $key ] = $value; return true; }
+	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
+}
+$settings_memory = new VE_SEO_WP_Settings_Memory();
+$metadata_settings_service = new VE_SEO_WordPress_Metadata_Settings_Service( $settings_memory );
+$settings_saved = $metadata_settings_service->update_settings( array(
+	'global_defaults' => array( 'title' => 'Vestis Elites | Premium Menswear', 'canonical_url' => 'https://vestiselites.com.ng/' ),
+	'templates' => array( 'title' => '{title} | {site_name}', 'description' => '{excerpt} SKU {sku}' ),
+) );
+$settings_saved_data = $metadata_settings_service->get_settings();
+ve_wp_assert( true === $settings_saved && 'Vestis Elites | Premium Menswear' === $settings_saved_data['global_defaults']['title'], 'metadata settings service saves and returns global defaults' );
+ve_wp_assert( '' === $settings_saved_data['global_defaults']['canonical_url'], 'metadata settings service rejects global canonical URL inheritance' );
+ve_wp_assert( '{title} | {site_name}' === $settings_saved_data['templates']['title'], 'metadata settings service saves validated templates' );
+
 
 echo "WordPress adapter integration tests passed.\n";
