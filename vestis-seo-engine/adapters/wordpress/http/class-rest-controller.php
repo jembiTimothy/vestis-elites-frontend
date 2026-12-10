@@ -7,6 +7,9 @@ require_once dirname( __DIR__ ) . '/services/class-metadata-settings-service.php
 require_once dirname( __DIR__ ) . '/services/class-settings-store.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-service.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-audit-service.php';
+require_once dirname( __DIR__ ) . '/services/class-schema-settings-service.php';
+require_once dirname( __DIR__ ) . '/services/class-schema-service.php';
+require_once dirname( __DIR__ ) . '/services/class-metadata-output-policy.php';
 require_once dirname( __DIR__, 3 ) . '/core/class-metadata-quality-analyzer.php';
 
 final class VE_SEO_Engine_REST_Controller {
@@ -14,6 +17,9 @@ final class VE_SEO_Engine_REST_Controller {
 	private $metadata_service;
 	private $quality_analyzer;
 	private $metadata_audit;
+	private $schema_settings;
+	private $schema_service;
+	private $output_policy;
 
 	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings = null ) {
 		$settings = $settings ? $settings : new VE_SEO_WordPress_Settings_Store();
@@ -21,6 +27,9 @@ final class VE_SEO_Engine_REST_Controller {
 		$this->metadata_service = new VE_SEO_WordPress_Metadata_Service( $settings );
 		$this->quality_analyzer = new VE_SEO_Core_Metadata_Quality_Analyzer();
 		$this->metadata_audit = new VE_SEO_WordPress_Metadata_Audit_Service( $this->metadata_service );
+		$this->schema_settings = new VE_SEO_WordPress_Schema_Settings_Service( $settings );
+		$this->schema_service = new VE_SEO_WordPress_Schema_Service( null, $settings );
+		$this->output_policy = new VE_SEO_WordPress_Metadata_Output_Policy( $settings );
 	}
 
 	public function register_routes() {
@@ -51,6 +60,15 @@ final class VE_SEO_Engine_REST_Controller {
 			'callback' => array( $this, 'run_metadata_audit' ),
 			'permission_callback' => array( $this, 'can_manage' ),
 		) );
+		register_rest_route( 've-seo/v1', '/schema/settings', array(
+			array( 'methods' => WP_REST_Server::READABLE, 'callback' => array( $this, 'get_schema_settings' ), 'permission_callback' => array( $this, 'can_manage' ) ),
+			array( 'methods' => 'POST', 'callback' => array( $this, 'update_schema_settings' ), 'permission_callback' => array( $this, 'can_manage' ) ),
+		) );
+		register_rest_route( 've-seo/v1', '/schema/preview/(?P<id>\\d+)', array(
+			'methods' => WP_REST_Server::READABLE,
+			'callback' => array( $this, 'preview_schema' ),
+			'permission_callback' => array( $this, 'can_manage' ),
+		) );
 		register_rest_route( 've-seo/v1', '/settings', array(
 			array(
 				'methods' => WP_REST_Server::READABLE,
@@ -63,6 +81,25 @@ final class VE_SEO_Engine_REST_Controller {
 				'permission_callback' => array( $this, 'can_manage' ),
 			),
 		) );
+	}
+
+	public function get_schema_settings() {
+		return rest_ensure_response( array( 'settings' => $this->schema_settings->get_settings(), 'output_policy' => $this->output_policy->get_status() ) );
+	}
+
+	public function update_schema_settings( $request ) {
+		$payload = is_object( $request ) && method_exists( $request, 'get_json_params' ) ? $request->get_json_params() : null;
+		if ( ! is_array( $payload ) ) { return new WP_Error( 've_seo_invalid_schema_request', 'A JSON object containing schema settings is required.', array( 'status' => 400 ) ); }
+		$result = $this->schema_settings->update_settings( $payload );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return $this->get_schema_settings();
+	}
+
+	public function preview_schema( $request ) {
+		$id = is_object( $request ) && method_exists( $request, 'get_param' ) ? absint( $request->get_param( 'id' ) ) : 0;
+		$document = $this->schema_service->build_for_post( $id );
+		if ( ! $document ) { return new WP_Error( 've_seo_schema_preview_unavailable', 'Schema preview is available only for published pages, posts and products.', array( 'status' => 404 ) ); }
+		return rest_ensure_response( array( 'entity_id' => $id, 'enabled' => $this->schema_settings->get_settings()['enabled'], 'output_policy' => $this->output_policy->get_status(), 'graph' => $document->to_array(), 'diagnostics' => array( 'valid' => true, 'warnings' => array( 'Preview only: this response does not enable or emit front-end schema.' ) ) ) );
 	}
 
 	public function run_metadata_audit() {
