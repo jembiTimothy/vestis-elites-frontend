@@ -240,6 +240,7 @@ $metadata_store->set( 'metadata_templates', array( 'page' => array( 'title' => '
 $fallback_template = $metadata_resolver->resolve( 'page', 63, $template_context )->to_array();
 ve_assert( 'Linen Two-Piece | Generic' === $fallback_template['title'], 'empty type-specific templates safely fall back to the generic template' );
 $metadata_store->set( 'metadata_templates', array() );
+$metadata_store->set( VE_SEO_Core_Metadata_Resolver::GLOBAL_DEFAULTS_KEY, array() );
 $native_fallback = $metadata_resolver->resolve( 'page', 64, $template_context )->to_array();
 ve_assert( 'Linen Two-Piece' === $native_fallback['title'] && 'A refined summer tailoring option.' === $native_fallback['description'], 'native title and excerpt are the final metadata fallback' );
 
