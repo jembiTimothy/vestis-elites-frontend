@@ -186,7 +186,7 @@ $template_context = array(
 	'sku' => 'VE-001',
 );
 $template_resolved = $metadata_resolver->resolve( 'product', 52, $template_context )->to_array();
-ve_assert( 'Linen Two-Piece | Vestis Elites' === $template_resolved['title'], 'metadata templates render supported content tokens' );
+ve_assert( 'Linen Two-Piece | Vestis Elites' === $template_resolved['title'], 'metadata templates render supported content tokens: ' . var_export( $template_resolved['title'], true ) );
 ve_assert( false !== strpos( $template_resolved['description'], 'VE-001' ), 'metadata templates render product-specific context tokens' );
 $missing_token_result = ( new VE_SEO_Core_Metadata_Template_Renderer() )->render( '{title} | {missing_token}', array( 'title' => '<b>Clean title</b>' ) );
 ve_assert( 'Clean title' === $missing_token_result, 'metadata templates strip markup and remove unresolved tokens' );
