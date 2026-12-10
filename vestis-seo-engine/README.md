@@ -33,7 +33,7 @@ Included:
 Not yet included:
 - Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
 - Front-end metadata output hooks and output integration.
-- Schema settings UI and entity-level schema overrides.
+- Entity-level schema overrides and real-site rich-result validation.
 - Sitemap or robots.txt control.
 - Redirect management.
 - Crawl/indexing controls.
