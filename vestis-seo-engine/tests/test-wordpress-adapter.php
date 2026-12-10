@@ -8,7 +8,8 @@ define( 'WP_REST_Server_READABLE', 'GET' );
 class WP_REST_Server { const READABLE = 'GET'; }
 class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
-class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { return $this->params; } }
+class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { return $this->params; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
+class WP_Query { public $posts = array(); public function __construct( $args ) { $this->posts = array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); } }
 $GLOBALS['ve_wp_hooks'] = array();
 $GLOBALS['ve_wp_routes'] = array();
 $GLOBALS['ve_wp_can_manage'] = false;
@@ -36,6 +37,7 @@ function get_bloginfo( $show ) { return 'Vestis Elites'; }
 function get_the_terms( $post_id, $taxonomy ) { return 'product_cat' === $taxonomy ? array( (object) array( 'name' => 'Suits' ) ) : array(); }
 function wc_get_product( $post_id ) { return new class { public function get_name() { return 'Linen Two-Piece'; } public function get_sku() { return 'VE-042'; } }; }
 function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
 function get_permalink( $post_id ) { return 'https://vestiselites.com.ng/product/linen-two-piece/'; }
 function esc_url_raw( $url, $protocols = null ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
 
@@ -151,5 +153,21 @@ ve_wp_assert( 0 === count( $GLOBALS['ve_wp_enqueued_scripts'] ), 'metadata admin
 do_action( 'admin_enqueue_scripts', 'toplevel_page_vestis-seo-engine' );
 ve_wp_assert( 1 === count( $GLOBALS['ve_wp_enqueued_scripts'] ), 'metadata administration script loads on its own page' );
 ve_wp_assert( 've-seo-admin' === $GLOBALS['ve_wp_localized_scripts'][0][0] && 'test-rest-nonce' === $GLOBALS['ve_wp_localized_scripts'][0][2]['nonce'], 'metadata administration script receives REST URL and nonce configuration' );
+
+
+$entities_route_key = 've-seo/v1/entities';
+$metadata_route_key = 've-seo/v1/metadata/(?P<id>\\d+)';
+ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $entities_route_key ] ), 'content entity search route registers' );
+ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ) && 2 === count( $GLOBALS['ve_wp_routes'][ $metadata_route_key ] ), 'entity metadata route registers protected read and write methods' );
+$entity_results = call_user_func( $GLOBALS['ve_wp_routes'][ $entities_route_key ]['callback'], new VE_SEO_Test_REST_Request( array( 'search' => 'linen' ) ) );
+ve_wp_assert( 1 === count( $entity_results ) && 42 === $entity_results[0]['id'], 'entity search returns matching published content records' );
+$metadata_endpoints = $GLOBALS['ve_wp_routes'][ $metadata_route_key ];
+$entity_read = call_user_func( $metadata_endpoints[0]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42 ) ) );
+ve_wp_assert( 'Linen Two-Piece | Vestis Elites' === $entity_read['metadata']['title'], 'entity metadata read returns resolved metadata' );
+$entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'title' => 'Custom Linen Suit Title' ) ) );
+ve_wp_assert( 'Custom Linen Suit Title' === $entity_save['metadata']['title'], 'entity metadata write saves an explicit title override' );
+ve_wp_assert( false !== strpos( $entity_save['metadata']['description'], 'VE-042' ), 'entity metadata write preserves inherited template description' );
+$invalid_entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'canonical_url' => 'javascript:alert(1)' ) ) );
+ve_wp_assert( $invalid_entity_save instanceof WP_Error && 've_seo_invalid_canonical' === $invalid_entity_save->get_error_code(), 'entity metadata write rejects unsafe canonical URLs' );
 
 echo "WordPress adapter integration tests passed.\n";
