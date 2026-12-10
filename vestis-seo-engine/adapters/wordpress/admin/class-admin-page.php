@@ -102,6 +102,21 @@ final class VE_SEO_WordPress_Admin_Page {
 				<p><label for="ve-seo-entity-title"><strong><?php esc_html_e( 'SEO title override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="text" id="ve-seo-entity-title" maxlength="300"></p>
 				<p><label for="ve-seo-entity-description"><strong><?php esc_html_e( 'Meta description override', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="3" id="ve-seo-entity-description" maxlength="1000"></textarea></p>
 				<p><label for="ve-seo-entity-canonical"><strong><?php esc_html_e( 'Canonical URL override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-entity-canonical" placeholder="<?php esc_attr_e( 'Leave blank to use the entity permalink', 'vestis-seo-engine' ); ?>"></p>
+				<hr>
+				<h4><?php esc_html_e( 'Robots directives', 'vestis-seo-engine' ); ?></h4>
+				<p><label><input type="checkbox" id="ve-seo-robots-index"> <?php esc_html_e( 'Allow search engines to index this page', 'vestis-seo-engine' ); ?></label></p>
+				<p><label><input type="checkbox" id="ve-seo-robots-follow"> <?php esc_html_e( 'Allow search engines to follow links', 'vestis-seo-engine' ); ?></label></p>
+				<h4><?php esc_html_e( 'Open Graph (Facebook and other social previews)', 'vestis-seo-engine' ); ?></h4>
+				<p><label for="ve-seo-og-title"><strong><?php esc_html_e( 'Social title', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="text" id="ve-seo-og-title" maxlength="300"></p>
+				<p><label for="ve-seo-og-description"><strong><?php esc_html_e( 'Social description', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="2" id="ve-seo-og-description" maxlength="1000"></textarea></p>
+				<p><label for="ve-seo-og-image"><strong><?php esc_html_e( 'Social image URL', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-og-image"></p>
+				<h4><?php esc_html_e( 'X / Twitter card', 'vestis-seo-engine' ); ?></h4>
+				<p><label for="ve-seo-twitter-card"><strong><?php esc_html_e( 'Card type', 'vestis-seo-engine' ); ?></strong></label><br>
+					<select id="ve-seo-twitter-card"><option value="summary">Summary</option><option value="summary_large_image">Summary with large image</option><option value="app">App</option><option value="player">Player</option></select>
+				</p>
+				<p><label for="ve-seo-twitter-title"><strong><?php esc_html_e( 'Card title', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="text" id="ve-seo-twitter-title" maxlength="300"></p>
+				<p><label for="ve-seo-twitter-description"><strong><?php esc_html_e( 'Card description', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="2" id="ve-seo-twitter-description" maxlength="1000"></textarea></p>
+				<p><label for="ve-seo-twitter-image"><strong><?php esc_html_e( 'Card image URL', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-twitter-image"></p>
 				<div class="notice notice-info inline">
 					<p><strong><?php esc_html_e( 'Search result preview', 'vestis-seo-engine' ); ?></strong></p>
 					<div id="ve-seo-entity-preview-title" style="font-size:18px;color:#1a0dab;"></div>
