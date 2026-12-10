@@ -33,8 +33,9 @@ final class VE_SEO_Engine {
 
 	public function maybe_upgrade_database() {
 		if ( VE_SEO_Engine_Database::DB_VERSION !== get_option( 've_seo_engine_db_version' ) ) {
-			VE_SEO_Engine_Database::install();
-			$this->logger->log( 'database_schema_upgraded' );
+			if ( VE_SEO_Engine_Database::install() ) {
+				$this->logger->log( 'database_schema_upgraded' );
+			}
 		}
 	}
 
