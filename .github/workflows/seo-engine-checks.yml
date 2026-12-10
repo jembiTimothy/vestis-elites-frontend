@@ -23,6 +23,8 @@ jobs:
       - name: Check SEO engine PHP syntax
         run: |
           find vestis-seo-engine -type f -name "*.php" -print0 | xargs -0 -n1 php -l
+      - name: Check metadata administration JavaScript syntax
+        run: node --check vestis-seo-engine/adapters/wordpress/admin/assets/metadata-settings.js
       - name: Run isolated SEO engine tests
         run: |
           php vestis-seo-engine/tests/test-core.php
