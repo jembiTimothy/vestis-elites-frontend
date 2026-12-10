@@ -11,6 +11,13 @@
 		titleTemplate: document.getElementById('ve-seo-title-template'),
 		descriptionTemplate: document.getElementById('ve-seo-description-template')
 	};
+	var typeTemplateFields = {};
+	['page', 'post', 'product'].forEach(function (type) {
+		typeTemplateFields[type] = {
+			title: document.getElementById('ve-seo-' + type + '-title-template'),
+			description: document.getElementById('ve-seo-' + type + '-description-template')
+		};
+	});
 	var entitySearch = document.getElementById('ve-seo-entity-search');
 	var entityResults = document.getElementById('ve-seo-entity-results');
 	var entityEditor = document.getElementById('ve-seo-entity-editor');
@@ -68,6 +75,11 @@
 		fields.defaultDescription.value = defaults.description || '';
 		fields.titleTemplate.value = templates.title || '';
 		fields.descriptionTemplate.value = templates.description || '';
+		['page', 'post', 'product'].forEach(function (type) {
+			var typeTemplates = templates[type] || {};
+			typeTemplateFields[type].title.value = typeTemplates.title || '';
+			typeTemplateFields[type].description.value = typeTemplates.description || '';
+		});
 		updateGlobalPreview();
 	}
 
@@ -95,6 +107,12 @@
 				description: fields.descriptionTemplate.value
 			}
 		};
+		['page', 'post', 'product'].forEach(function (type) {
+			payload.templates[type] = {
+				title: typeTemplateFields[type].title.value,
+				description: typeTemplateFields[type].description.value
+			};
+		});
 		request(VESEOAdmin.apiUrl, 'POST', payload).then(function (data) {
 			populateGlobal(data);
 			setStatus(VESEOAdmin.strings.saved, false);
