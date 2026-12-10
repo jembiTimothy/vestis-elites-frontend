@@ -7,6 +7,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class VE_SEO_Engine_Database {
 	const DB_VERSION = '1';
 
+	/**
+	 * Install or upgrade engine tables.
+	 *
+	 * The schema version is advanced only after both required tables can be
+	 * confirmed through the active database connection.
+	 *
+	 * @return bool Whether the required schema is available.
+	 */
 	public static function install() {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -37,6 +45,14 @@ final class VE_SEO_Engine_Database {
 
 		dbDelta( $sql_settings );
 		dbDelta( $sql_logs );
+
+		$settings_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $settings_table ) );
+		$logs_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $logs_table ) );
+		if ( $settings_table !== $settings_exists || $logs_table !== $logs_exists ) {
+			return false;
+		}
+
 		update_option( 've_seo_engine_db_version', self::DB_VERSION, false );
+		return true;
 	}
 }
