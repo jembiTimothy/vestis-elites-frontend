@@ -6,18 +6,21 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/services/class-metadata-settings-service.php';
 require_once dirname( __DIR__ ) . '/services/class-settings-store.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-service.php';
+require_once dirname( __DIR__ ) . '/services/class-metadata-audit-service.php';
 require_once dirname( __DIR__, 3 ) . '/core/class-metadata-quality-analyzer.php';
 
 final class VE_SEO_Engine_REST_Controller {
 	private $metadata_settings;
 	private $metadata_service;
 	private $quality_analyzer;
+	private $metadata_audit;
 
 	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings = null ) {
 		$settings = $settings ? $settings : new VE_SEO_WordPress_Settings_Store();
 		$this->metadata_settings = new VE_SEO_WordPress_Metadata_Settings_Service( $settings );
 		$this->metadata_service = new VE_SEO_WordPress_Metadata_Service( $settings );
 		$this->quality_analyzer = new VE_SEO_Core_Metadata_Quality_Analyzer();
+		$this->metadata_audit = new VE_SEO_WordPress_Metadata_Audit_Service( $this->metadata_service );
 	}
 
 	public function register_routes() {
@@ -43,6 +46,11 @@ final class VE_SEO_Engine_REST_Controller {
 				'permission_callback' => array( $this, 'can_manage' ),
 			),
 		) );
+		register_rest_route( 've-seo/v1', '/audit/metadata', array(
+			'methods' => WP_REST_Server::READABLE,
+			'callback' => array( $this, 'run_metadata_audit' ),
+			'permission_callback' => array( $this, 'can_manage' ),
+		) );
 		register_rest_route( 've-seo/v1', '/settings', array(
 			array(
 				'methods' => WP_REST_Server::READABLE,
@@ -55,6 +63,10 @@ final class VE_SEO_Engine_REST_Controller {
 				'permission_callback' => array( $this, 'can_manage' ),
 			),
 		) );
+	}
+
+	public function run_metadata_audit() {
+		return rest_ensure_response( $this->metadata_audit->run() );
 	}
 
 	public function get_metadata_settings() {
