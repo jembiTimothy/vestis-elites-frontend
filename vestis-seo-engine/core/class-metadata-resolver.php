@@ -1,0 +1,51 @@
+<?php
+/**
+ * Portable metadata inheritance and resolution service.
+ */
+final class VE_SEO_Core_Metadata_Resolver {
+	const GLOBAL_DEFAULTS_KEY = 'global_metadata_defaults';
+
+	private $settings;
+	private $repository;
+
+	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings, VE_SEO_Core_Metadata_Repository_Interface $repository ) {
+		$this->settings = $settings;
+		$this->repository = $repository;
+	}
+
+	/**
+	 * Resolve global defaults with explicitly supplied entity overrides.
+	 *
+	 * Empty strings do not erase global values. Boolean false is a valid
+	 * explicit override (notably robots index/follow directives).
+	 *
+	 * @return VE_SEO_Core_Metadata
+	 */
+	public function resolve( $entity_type, $entity_id ) {
+		$defaults = $this->settings->get( self::GLOBAL_DEFAULTS_KEY, array() );
+		$global = VE_SEO_Core_Metadata::from_array( is_array( $defaults ) ? $defaults : array() );
+		$entity = $this->repository->get( $entity_type, $entity_id );
+		if ( ! $entity instanceof VE_SEO_Core_Metadata ) { return $global; }
+
+		$merged = $global->to_array();
+		foreach ( array( 'title', 'description', 'canonical_url' ) as $field ) {
+			if ( $entity->has( $field ) && '' !== $entity->get( $field ) ) {
+				$merged[ $field ] = $entity->get( $field );
+			}
+		}
+		foreach ( array( 'robots', 'open_graph', 'twitter' ) as $group ) {
+			$group_values = $merged[ $group ];
+			foreach ( $group_values as $field => $default_value ) {
+				$path = $group . '.' . $field;
+				if ( $entity->has( $path ) ) {
+					$value = $entity->get( $group )[ $field ];
+					if ( is_bool( $value ) || '' !== $value ) {
+						$group_values[ $field ] = $value;
+					}
+				}
+			}
+			$merged[ $group ] = $group_values;
+		}
+		return VE_SEO_Core_Metadata::from_array( $merged );
+	}
+}
