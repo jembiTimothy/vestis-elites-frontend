@@ -178,5 +178,11 @@ $invalid_entity_save = call_user_func( $metadata_endpoints[1]['callback'], new V
 ve_wp_assert( $invalid_entity_save instanceof WP_Error && 've_seo_invalid_canonical' === $invalid_entity_save->get_error_code(), 'entity metadata write rejects unsafe canonical URLs' );
 $invalid_text_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'title' => array( 'unexpected' ) ) ) );
 ve_wp_assert( $invalid_text_save instanceof WP_Error && 've_seo_invalid_metadata_text' === $invalid_text_save->get_error_code(), 'entity metadata write rejects invalid text field types' );
+$invalid_robots_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'robots' => array( 'index' => 'false' ) ) ) );
+ve_wp_assert( $invalid_robots_save instanceof WP_Error && 've_seo_invalid_metadata_value' === $invalid_robots_save->get_error_code(), 'entity metadata write rejects non-boolean robots directives' );
+$invalid_social_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'open_graph' => array( 'image' => 'javascript:alert(1)' ) ) ) );
+ve_wp_assert( $invalid_social_save instanceof WP_Error && 've_seo_invalid_metadata_url' === $invalid_social_save->get_error_code(), 'entity metadata write rejects unsafe social image URLs' );
+$unknown_social_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'twitter' => array( 'unexpected' => 'value' ) ) ) );
+ve_wp_assert( $unknown_social_save instanceof WP_Error && 've_seo_invalid_metadata_field' === $unknown_social_save->get_error_code(), 'entity metadata write rejects unsupported nested social fields' );
 
 echo "WordPress adapter integration tests passed.\n";
