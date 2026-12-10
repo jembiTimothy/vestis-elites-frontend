@@ -130,6 +130,13 @@ $settings_saved_data = $metadata_settings_service->get_settings();
 ve_wp_assert( true === $settings_saved && 'Vestis Elites | Premium Menswear' === $settings_saved_data['global_defaults']['title'], 'metadata settings service saves and returns global defaults' );
 ve_wp_assert( '' === $settings_saved_data['global_defaults']['canonical_url'], 'metadata settings service rejects global canonical URL inheritance' );
 ve_wp_assert( '{title} | {site_name}' === $settings_saved_data['templates']['title'], 'metadata settings service saves validated templates' );
+$invalid_combined_save = $metadata_settings_service->update_settings( array(
+	'global_defaults' => array( 'title' => 'This must not be saved' ),
+	'templates' => array( 'title' => '{unsupported}' ),
+) );
+ve_wp_assert( $invalid_combined_save instanceof WP_Error, 'metadata settings service rejects invalid template payloads' );
+ve_wp_assert( 'Vestis Elites | Premium Menswear' === $metadata_settings_service->get_settings()['global_defaults']['title'], 'metadata settings validation occurs before writing other supplied groups' );
+
 
 
 
