@@ -29,8 +29,9 @@ final class VE_SEO_Core_Schema_Document {
 			if ( ! is_array( $node ) || empty( $node['@type'] ) || ! is_string( $node['@type'] ) || ! in_array( $node['@type'], self::ALLOWED_TYPES, true ) ) {
 				return false;
 			}
-			$clean = self::clean_node( $node, 0 );
-			if ( false === $clean ) { return false; }
+			 $result = self::clean_node( $node, 0 );
+			if ( ! $result['valid'] ) { return false; }
+			$clean = $result['value'];
 			$clean['@context'] = self::CONTEXT;
 			$normalized[] = $clean;
 		}
