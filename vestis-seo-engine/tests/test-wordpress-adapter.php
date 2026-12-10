@@ -46,6 +46,7 @@ function get_post_modified_time( $format, $gmt, $post ) { return '2026-12-02T10:
 function get_woocommerce_currency() { return 'NGN'; }
 function get_permalink( $post_id ) { return 'https://vestiselites.com.ng/product/linen-two-piece/'; }
 function esc_url_raw( $url, $protocols = null ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
+function wp_http_validate_url( $url ) { return (bool) filter_var( $url, FILTER_VALIDATE_URL ); }
 
 function register_activation_hook( $file, $callback ) { $GLOBALS['ve_wp_activation'] = $callback; }
 function ve_wp_assert( $condition, $message ) {
@@ -126,6 +127,15 @@ ve_wp_assert( 'https://vestiselites.com.ng/collections/linen/' === $overridden_s
 ve_wp_assert( null === $metadata_service->resolve_for_post( 999 ), 'metadata service returns null for a missing WordPress entity' );
 
 
+$schema_settings_route = $GLOBALS['ve_wp_routes']['ve-seo/v1/schema/settings'];
+$schema_preview_route = $GLOBALS['ve_wp_routes']['ve-seo/v1/schema/preview/(?P<id>\\d+)'];
+$GLOBALS['ve_wp_can_manage'] = false;
+ve_wp_assert( false === call_user_func( $schema_preview_route['permission_callback'] ), 'schema preview denies non-administrators' );
+$GLOBALS['ve_wp_can_manage'] = true;
+$schema_preview = call_user_func( $schema_preview_route['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42 ) ) );
+ve_wp_assert( ! ( $schema_preview instanceof WP_Error ) && true === $schema_preview['diagnostics']['valid'], 'administrator schema preview returns a validated graph without enabling output' );
+ve_wp_assert( false === $schema_preview['enabled'], 'schema preview does not enable front-end output' );
+
 $settings_route_key = 've-seo/v1/settings';
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $settings_route_key ] ), 'metadata settings route registers under the versioned REST namespace' );
 $settings_endpoints = $GLOBALS['ve_wp_routes'][ $settings_route_key ];
@@ -142,6 +152,24 @@ final class VE_SEO_WP_Settings_Memory implements VE_SEO_Core_Settings_Store_Inte
 	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
 }
 $settings_memory = new VE_SEO_WP_Settings_Memory();
+$schema_settings_service = new VE_SEO_WordPress_Schema_Settings_Service( $settings_memory );
+$schema_defaults = $schema_settings_service->get_settings();
+ve_wp_assert( false === $schema_defaults['enabled'], 'schema settings default to disabled' );
+ve_wp_assert( 'Vestis Elites' === $schema_defaults['organization_name'], 'schema organization name defaults to the WordPress site name' );
+$schema_saved = $schema_settings_service->update_settings( array(
+	'enabled' => true,
+	'organization_name' => 'Vestis Elites',
+	'organization_url' => 'https://vestiselites.com.ng/',
+	'logo_url' => 'https://vestiselites.com.ng/uploads/logo.png',
+	'same_as' => array( 'https://www.instagram.com/vestiselites/' ),
+) );
+ve_wp_assert( true === $schema_saved && true === $schema_settings_service->get_settings()['enabled'], 'schema settings save explicit opt-in and organization identity' );
+$bad_schema_url = $schema_settings_service->update_settings( array( 'logo_url' => 'javascript:alert(1)' ) );
+ve_wp_assert( $bad_schema_url instanceof WP_Error && 've_seo_invalid_schema_url' === $bad_schema_url->get_error_code(), 'schema settings reject unsafe organization logo URLs' );
+$schema_graph_service = new VE_SEO_WordPress_Schema_Service( null, $settings_memory );
+$configured_schema = $schema_graph_service->build_for_post( 42 );
+$configured_org = $configured_schema->to_array()['@graph'][0];
+ve_wp_assert( 'Vestis Elites' === $configured_org['name'] && 'https://vestiselites.com.ng/uploads/logo.png' === $configured_org['logo']['url'], 'schema graph uses validated organization identity and logo settings' );
 $test_rest_controller = new VE_SEO_Engine_REST_Controller( $settings_memory );
 $test_rest_controller->register_routes();
 $metadata_settings_service = new VE_SEO_WordPress_Metadata_Settings_Service( $settings_memory );
