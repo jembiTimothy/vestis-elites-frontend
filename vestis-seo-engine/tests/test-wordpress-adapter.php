@@ -15,6 +15,13 @@ $GLOBALS['ve_wp_can_manage'] = false;
 function add_action( $hook, $callback ) { $GLOBALS['ve_wp_hooks'][ $hook ][] = $callback; }
 function do_action( $hook, ...$args ) { foreach ( $GLOBALS['ve_wp_hooks'][ $hook ] ?? array() as $callback ) { call_user_func_array( $callback, $args ); } }
 function register_rest_route( $namespace, $route, $args ) { $GLOBALS['ve_wp_routes'][ $namespace . $route ] = $args; }
+function __( $text, $domain = null ) { return $text; }
+function add_menu_page( ...$args ) { $GLOBALS['ve_wp_admin_menu'][] = $args; return 'toplevel_page_' . $args[3]; }
+function wp_enqueue_script( ...$args ) { $GLOBALS['ve_wp_enqueued_scripts'][] = $args; }
+function wp_localize_script( ...$args ) { $GLOBALS['ve_wp_localized_scripts'][] = $args; }
+function trailingslashit( $value ) { return rtrim( $value, '/\\\\' ) . '/'; }
+function rest_url( $path ) { return 'https://example.test/wp-json/' . $path; }
+function wp_create_nonce( $action ) { return 'test-rest-nonce'; }
 function current_user_can( $capability ) { return 'manage_options' === $capability && $GLOBALS['ve_wp_can_manage']; }
 function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
@@ -124,5 +131,18 @@ ve_wp_assert( true === $settings_saved && 'Vestis Elites | Premium Menswear' ===
 ve_wp_assert( '' === $settings_saved_data['global_defaults']['canonical_url'], 'metadata settings service rejects global canonical URL inheritance' );
 ve_wp_assert( '{title} | {site_name}' === $settings_saved_data['templates']['title'], 'metadata settings service saves validated templates' );
 
+
+
+$GLOBALS['ve_wp_admin_menu'] = array();
+$GLOBALS['ve_wp_enqueued_scripts'] = array();
+$GLOBALS['ve_wp_localized_scripts'] = array();
+do_action( 'admin_menu' );
+ve_wp_assert( 1 === count( $GLOBALS['ve_wp_admin_menu'] ), 'metadata settings administration menu registers once' );
+ve_wp_assert( 'vestis-seo-engine' === $GLOBALS['ve_wp_admin_menu'][0][3], 'metadata settings page uses its stable menu slug' );
+do_action( 'admin_enqueue_scripts', 'settings_page_general' );
+ve_wp_assert( 0 === count( $GLOBALS['ve_wp_enqueued_scripts'] ), 'metadata administration assets are not loaded on unrelated admin pages' );
+do_action( 'admin_enqueue_scripts', 'toplevel_page_vestis-seo-engine' );
+ve_wp_assert( 1 === count( $GLOBALS['ve_wp_enqueued_scripts'] ), 'metadata administration script loads on its own page' );
+ve_wp_assert( 've-seo-admin' === $GLOBALS['ve_wp_localized_scripts'][0][0] && 'test-rest-nonce' === $GLOBALS['ve_wp_localized_scripts'][0][2]['nonce'], 'metadata administration script receives REST URL and nonce configuration' );
 
 echo "WordPress adapter integration tests passed.\n";
