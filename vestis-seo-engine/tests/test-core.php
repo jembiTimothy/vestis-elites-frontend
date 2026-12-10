@@ -264,6 +264,15 @@ ve_assert( false === $schema_array['@graph'][1]['offers']['eligible'], 'schema d
 $schema_json = $schema->to_json();
 ve_assert( is_string( $schema_json ) && false !== strpos( $schema_json, '@graph' ), 'schema JSON serialization returns a valid graph string' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'UnsupportedType', 'name' => 'Invalid' ) ) ), 'schema document rejects unsupported schema types' );
+ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array(
+	array( '@type' => 'Organization', '@id' => 'https://example.test/#org', 'name' => 'First' ),
+	array( '@type' => 'WebSite', '@id' => 'https://example.test/#org', 'name' => 'Second' ),
+) ), 'schema document rejects duplicate top-level @id identities' );
+ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Product', '@id' => '   ', 'name' => 'Invalid identity' ) ) ), 'schema document rejects empty top-level @id identities' );
+ve_assert( false !== VE_SEO_Core_Schema_Document::from_graph( array(
+	array( '@type' => 'Organization', '@id' => 'https://example.test/#org', 'name' => 'First' ),
+	array( '@type' => 'Product', '@id' => 'https://example.test/#product', 'brand' => array( '@type' => 'Brand', '@id' => 'https://example.test/#org', 'name' => 'Brand reference' ) ),
+) ), 'schema document permits repeated nested @id references to existing graph entities' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Product', 'name' => new stdClass() ) ) ), 'schema document rejects non-serializable object values' );
 ve_assert( false === VE_SEO_Core_Schema_Document::from_graph( array() ), 'schema document rejects an empty graph' );
 $unsafe_schema = VE_SEO_Core_Schema_Document::from_graph( array( array( '@type' => 'Article', 'headline' => '</script><script>alert(1)</script>' ) ) );
