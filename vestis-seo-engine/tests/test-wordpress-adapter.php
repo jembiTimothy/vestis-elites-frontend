@@ -173,6 +173,15 @@ ve_wp_assert( ! ( $entity_read instanceof WP_Error ), 'entity metadata read retu
 ve_wp_assert( 'Linen Two-Piece | Vestis Elites' === $entity_read['metadata']['title'], 'entity metadata read returns resolved metadata' );
 $entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'title' => 'Custom Linen Suit Title' ) ) );
 ve_wp_assert( 'Custom Linen Suit Title' === $entity_save['metadata']['title'], 'entity metadata write saves an explicit title override' );
+$nested_entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array(
+	'id' => 42,
+	'robots' => array( 'index' => false, 'follow' => true ),
+	'open_graph' => array( 'title' => 'Linen tailoring editorial', 'image' => 'https://vestiselites.com.ng/media/linen-social.jpg' ),
+	'twitter' => array( 'card' => 'summary_large_image', 'description' => 'Discover refined linen tailoring.' ),
+) ) );
+ve_wp_assert( false === $nested_entity_save['metadata']['robots']['index'] && true === $nested_entity_save['metadata']['robots']['follow'], 'entity editor saves individual robots directives' );
+ve_wp_assert( 'Linen tailoring editorial' === $nested_entity_save['metadata']['open_graph']['title'] && 'https://vestiselites.com.ng/media/linen-social.jpg' === $nested_entity_save['metadata']['open_graph']['image'], 'entity editor saves Open Graph title and image' );
+ve_wp_assert( 'summary_large_image' === $nested_entity_save['metadata']['twitter']['card'] && 'Discover refined linen tailoring.' === $nested_entity_save['metadata']['twitter']['description'], 'entity editor saves Twitter card metadata' );
 ve_wp_assert( false !== strpos( $entity_save['metadata']['description'], 'VE-042' ), 'entity metadata write preserves inherited template description' );
 $invalid_entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'canonical_url' => 'javascript:alert(1)' ) ) );
 ve_wp_assert( $invalid_entity_save instanceof WP_Error && 've_seo_invalid_canonical' === $invalid_entity_save->get_error_code(), 'entity metadata write rejects unsafe canonical URLs' );
