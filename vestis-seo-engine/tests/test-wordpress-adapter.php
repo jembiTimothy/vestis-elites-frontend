@@ -198,7 +198,7 @@ ve_wp_assert( 1 === count( $entity_results ) && 42 === $entity_results[0]['id'],
 $metadata_endpoints = $GLOBALS['ve_wp_routes'][ $metadata_route_key ];
 $entity_read = call_user_func( $metadata_endpoints[0]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42 ) ) );
 ve_wp_assert( ! ( $entity_read instanceof WP_Error ), 'entity metadata read returns data rather than an error: ' . ( $entity_read instanceof WP_Error ? $entity_read->get_error_code() : 'ok' ) );
-ve_wp_assert( 'Linen Two-Piece | Vestis Elites' === $entity_read['metadata']['title'], 'entity metadata read returns resolved metadata' );
+ve_wp_assert( 'Product Linen Two-Piece' === $entity_read['metadata']['title'], 'entity metadata read returns resolved product-specific metadata' );
 ve_wp_assert( isset( $entity_read['quality']['score'], $entity_read['quality']['issues'] ) && 'excellent' !== $entity_read['quality']['grade'], 'entity metadata endpoint includes advisory quality assessment' );
 $entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'title' => 'Custom Linen Suit Title' ) ) );
 ve_wp_assert( 'Custom Linen Suit Title' === $entity_save['metadata']['title'], 'entity metadata write saves an explicit title override' );
