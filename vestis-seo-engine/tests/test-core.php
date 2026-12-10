@@ -44,6 +44,8 @@ require_once __DIR__ . '/../adapters/wordpress/services/class-settings-store.php
 require_once __DIR__ . '/../adapters/wordpress/services/class-logger.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-metadata-repository.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-metadata-output-policy.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-schema-service.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-schema-output.php';
 
 final class VE_SEO_Test_Module implements VE_SEO_Core_Module_Interface {
 	private $id;
