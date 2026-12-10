@@ -40,6 +40,27 @@
 		});
 	}
 
+	function updatePreview(prefix, title, description, url) {
+		document.getElementById(prefix + '-preview-title').textContent = title || 'SEO title preview';
+		document.getElementById(prefix + '-preview-description').textContent = description || 'Meta description preview';
+		document.getElementById(prefix + '-preview-url').textContent = url || 'https://vestiselites.com.ng/';
+		document.getElementById(prefix + '-preview-count').textContent =
+			'Title: ' + (title || '').length + ' characters · Description: ' + (description || '').length +
+			' characters. Preview only; search engines may rewrite or truncate snippets.';
+	}
+
+	function updateGlobalPreview() {
+		updatePreview('ve-seo-global', fields.defaultTitle.value, fields.defaultDescription.value, 'https://vestiselites.com.ng/');
+	}
+
+	function updateEntityPreview() {
+		var title = document.getElementById('ve-seo-entity-title').value;
+		var description = document.getElementById('ve-seo-entity-description').value;
+		var canonical = document.getElementById('ve-seo-entity-canonical').value;
+		var permalink = document.getElementById('ve-seo-entity-context').textContent;
+		updatePreview('ve-seo-entity', title, description, canonical || permalink);
+	}
+
 	function populateGlobal(data) {
 		var defaults = data.global_defaults || {};
 		var templates = data.templates || {};
@@ -47,6 +68,7 @@
 		fields.defaultDescription.value = defaults.description || '';
 		fields.titleTemplate.value = templates.title || '';
 		fields.descriptionTemplate.value = templates.description || '';
+		updateGlobalPreview();
 	}
 
 	function loadGlobalSettings() {
@@ -99,6 +121,7 @@
 				canonical_url: document.getElementById('ve-seo-entity-canonical').value
 			};
 			entityEditor.hidden = false;
+			updateEntityPreview();
 			entityResults.textContent = '';
 			setStatus(VESEOAdmin.strings.entityLoaded, false);
 		}).catch(function (error) {
@@ -172,6 +195,13 @@
 		}).finally(function () {
 			button.disabled = false;
 		});
+	});
+
+	Object.keys(fields).forEach(function (key) {
+		fields[key].addEventListener('input', updateGlobalPreview);
+	});
+	['ve-seo-entity-title', 've-seo-entity-description', 've-seo-entity-canonical'].forEach(function (id) {
+		document.getElementById(id).addEventListener('input', updateEntityPreview);
 	});
 
 	loadGlobalSettings();
