@@ -66,4 +66,32 @@ ve_wp_assert( 'Linen Two-Piece' === $context['product_name'] && 'VE-042' === $co
 ve_wp_assert( 'Suits' === $context['category'] && '' !== $context['excerpt'], 'content context provider supplies product category and fallback excerpt' );
 ve_wp_assert( '' === $context_provider->get_permalink( 999 ), 'content context provider safely handles missing entities' );
 ve_wp_assert( 'https://vestiselites.com.ng/product/linen-two-piece/' === $context_provider->get_permalink( 42 ), 'content context provider returns a validated entity permalink' );
+
+final class VE_SEO_WP_Test_Settings implements VE_SEO_Core_Settings_Store_Interface {
+	public $values = array();
+	public function get( $key, $default = null ) { return $this->values[ $key ] ?? $default; }
+	public function set( $key, $value ) { $this->values[ $key ] = $value; return true; }
+	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
+}
+$service_settings = new VE_SEO_WP_Test_Settings();
+$service_settings->set( 'global_metadata_defaults', array(
+	'title' => 'Default site title',
+	'canonical_url' => 'https://vestiselites.com.ng/',
+	'description' => 'Global description',
+) );
+$service_settings->set( 'metadata_templates', array(
+	'title' => '{product_name} | {site_name}',
+	'description' => '{excerpt} SKU {sku}',
+) );
+$service_repository = new VE_SEO_WordPress_Metadata_Repository( $service_settings );
+$metadata_service = new VE_SEO_WordPress_Metadata_Service( $service_settings, $service_repository );
+$service_metadata = $metadata_service->resolve_for_post( 42 );
+ve_wp_assert( 'Linen Two-Piece | Vestis Elites' === $service_metadata->get( 'title' ), 'metadata service composes templates with live WordPress and WooCommerce context' );
+ve_wp_assert( false !== strpos( $service_metadata->get( 'description' ), 'VE-042' ), 'metadata service renders product SKU in the description template' );
+ve_wp_assert( 'https://vestiselites.com.ng/product/linen-two-piece/' === $service_metadata->get( 'canonical_url' ), 'metadata service generates an entity-specific canonical instead of inheriting the global URL' );
+$service_repository->save( 'product', 42, VE_SEO_Core_Metadata::from_array( array( 'canonical_url' => 'https://vestiselites.com.ng/collections/linen/' ) ) );
+$overridden_service_metadata = $metadata_service->resolve_for_post( 42 );
+ve_wp_assert( 'https://vestiselites.com.ng/collections/linen/' === $overridden_service_metadata->get( 'canonical_url' ), 'metadata service preserves an explicit entity canonical override' );
+ve_wp_assert( null === $metadata_service->resolve_for_post( 999 ), 'metadata service returns null for a missing WordPress entity' );
+
 echo "WordPress adapter integration tests passed.\n";
