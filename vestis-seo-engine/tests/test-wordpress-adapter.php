@@ -102,12 +102,6 @@ foreach ( $product_schema->to_array()['@graph'] as $node ) { if ( 'Product' === 
 ve_wp_assert( 'VE-042' === $product_node['sku'] && '150000' === $product_node['offers']['price'] && 'NGN' === $product_node['offers']['priceCurrency'], 'product schema uses WooCommerce SKU, price and store currency' );
 
 
-final class VE_SEO_WP_Test_Settings implements VE_SEO_Core_Settings_Store_Interface {
-	public $values = array();
-	public function get( $key, $default = null ) { return $this->values[ $key ] ?? $default; }
-	public function set( $key, $value ) { $this->values[ $key ] = $value; return true; }
-	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
-}
 $service_settings = new VE_SEO_WP_Test_Settings();
 $service_settings->set( 'global_metadata_defaults', array(
 	'title' => 'Default site title',
