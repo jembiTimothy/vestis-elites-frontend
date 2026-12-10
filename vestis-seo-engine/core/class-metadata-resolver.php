@@ -30,6 +30,8 @@ final class VE_SEO_Core_Metadata_Resolver {
 		if ( ! $entity instanceof VE_SEO_Core_Metadata ) { $entity = VE_SEO_Core_Metadata::from_array( array() ); }
 
 		$merged = $global->to_array();
+		// Canonical URLs are entity-specific; never inherit one site's URL globally.
+		$merged['canonical_url'] = '';
 		foreach ( array( 'title', 'description', 'canonical_url' ) as $field ) {
 			if ( $entity->has( $field ) && '' !== $entity->get( $field ) ) {
 				$merged[ $field ] = $entity->get( $field );
