@@ -101,6 +101,7 @@ ve_wp_assert( null === $metadata_service->resolve_for_post( 999 ), 'metadata ser
 $settings_route_key = 've-seo/v1/settings';
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $settings_route_key ] ), 'metadata settings route registers under the versioned REST namespace' );
 $settings_endpoints = $GLOBALS['ve_wp_routes'][ $settings_route_key ];
+$GLOBALS['ve_wp_can_manage'] = false;
 ve_wp_assert( 2 === count( $settings_endpoints ), 'metadata settings route exposes separate read and write methods' );
 ve_wp_assert( false === call_user_func( $settings_endpoints[0]['permission_callback'] ), 'metadata settings endpoint denies non-administrators' );
 $GLOBALS['ve_wp_can_manage'] = true;
