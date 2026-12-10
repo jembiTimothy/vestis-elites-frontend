@@ -97,6 +97,10 @@ $service_settings->set( 'metadata_templates', array(
 ) );
 $service_repository = new VE_SEO_WordPress_Metadata_Repository( $service_settings );
 $metadata_service = new VE_SEO_WordPress_Metadata_Service( $service_settings, $service_repository );
+$nested_base = VE_SEO_Core_Metadata::from_array( array( 'robots' => array( 'index' => false, 'follow' => false ) ) );
+$nested_updated = $nested_base->with_overrides( array( 'robots' => array( 'index' => true ) ) );
+ve_wp_assert( true === $nested_updated->get( 'robots' )['index'] && false === $nested_updated->get( 'robots' )['follow'], 'partial nested metadata override preserves unspecified robots directives' );
+ve_wp_assert( $nested_updated->has( 'robots.index' ) && $nested_updated->has( 'robots.follow' ), 'nested metadata override preserves explicit-field provenance' );
 $service_metadata = $metadata_service->resolve_for_post( 42 );
 ve_wp_assert( 'Linen Two-Piece | Vestis Elites' === $service_metadata->get( 'title' ), 'metadata service composes templates with live WordPress and WooCommerce context' );
 ve_wp_assert( false !== strpos( $service_metadata->get( 'description' ), 'VE-042' ), 'metadata service renders product SKU in the description template' );
@@ -169,5 +173,7 @@ ve_wp_assert( 'Custom Linen Suit Title' === $entity_save['metadata']['title'], '
 ve_wp_assert( false !== strpos( $entity_save['metadata']['description'], 'VE-042' ), 'entity metadata write preserves inherited template description' );
 $invalid_entity_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'canonical_url' => 'javascript:alert(1)' ) ) );
 ve_wp_assert( $invalid_entity_save instanceof WP_Error && 've_seo_invalid_canonical' === $invalid_entity_save->get_error_code(), 'entity metadata write rejects unsafe canonical URLs' );
+$invalid_text_save = call_user_func( $metadata_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42, 'title' => array( 'unexpected' ) ) ) );
+ve_wp_assert( $invalid_text_save instanceof WP_Error && 've_seo_invalid_metadata_text' === $invalid_text_save->get_error_code(), 'entity metadata write rejects invalid text field types' );
 
 echo "WordPress adapter integration tests passed.\n";
