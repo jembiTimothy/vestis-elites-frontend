@@ -76,8 +76,11 @@ final class VE_SEO_WordPress_Metadata_Service {
 				if ( is_int( $rule ) && ( ! is_string( $value ) || strlen( $value ) > $rule ) ) {
 					return new WP_Error( 've_seo_invalid_metadata_value', 'Social metadata text must be a string within its permitted length.', array( 'status' => 400 ) );
 				}
-				if ( 'url' === $rule && ( ! is_string( $value ) || ( '' !== $value && ( ! in_array( strtolower( (string) parse_url( $value, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true ) || false === filter_var( $value, FILTER_VALIDATE_URL ) ) ) ) {
-					return new WP_Error( 've_seo_invalid_metadata_url', 'Social image URLs must be valid HTTP or HTTPS URLs.', array( 'status' => 400 ) );
+				if ( 'url' === $rule ) {
+					$scheme = is_string( $value ) ? strtolower( (string) parse_url( $value, PHP_URL_SCHEME ) ) : '';
+					if ( ! is_string( $value ) || ( '' !== $value && ( ! in_array( $scheme, array( 'http', 'https' ), true ) || false === filter_var( $value, FILTER_VALIDATE_URL ) ) ) ) {
+						return new WP_Error( 've_seo_invalid_metadata_url', 'Social image URLs must be valid HTTP or HTTPS URLs.', array( 'status' => 400 ) );
+					}
 				}
 				if ( 'card' === $rule && ( ! is_string( $value ) || ! in_array( $value, array( 'summary', 'summary_large_image', 'app', 'player' ), true ) ) ) {
 					return new WP_Error( 've_seo_invalid_metadata_value', 'Unsupported Twitter card type.', array( 'status' => 400 ) );
