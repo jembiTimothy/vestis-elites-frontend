@@ -31,6 +31,8 @@ final class VE_SEO_WordPress_Admin_Page {
 		);
 		wp_localize_script( 've-seo-admin', 'VESEOAdmin', array(
 			'apiUrl' => esc_url_raw( rest_url( 've-seo/v1/settings' ) ),
+			'entitiesUrl' => esc_url_raw( rest_url( 've-seo/v1/entities' ) ),
+			'metadataUrl' => esc_url_raw( rest_url( 've-seo/v1/metadata/' ) ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
 			'strings' => array(
 				'loading' => __( 'Loading settings…', 'vestis-seo-engine' ),
@@ -38,6 +40,10 @@ final class VE_SEO_WordPress_Admin_Page {
 				'saved' => __( 'Settings saved.', 'vestis-seo-engine' ),
 				'loadError' => __( 'Could not load settings. Refresh and try again.', 'vestis-seo-engine' ),
 				'saveError' => __( 'Could not save settings. Check the values and try again.', 'vestis-seo-engine' ),
+			'searchError' => __( 'Could not search content. Try again.', 'vestis-seo-engine' ),
+			'noResults' => __( 'No published pages, posts or products matched that search.', 'vestis-seo-engine' ),
+			'entityLoaded' => __( 'Entity metadata loaded. Values shown include inherited defaults and templates.', 'vestis-seo-engine' ),
+			'entitySaved' => __( 'Entity overrides saved.', 'vestis-seo-engine' ),
 			),
 		) );
 	}
@@ -74,6 +80,24 @@ final class VE_SEO_WordPress_Admin_Page {
 				<p><?php esc_html_e( 'Canonical URLs are generated per entity and cannot be set as a global default. Metadata output remains disabled until ownership and staging checks are completed.', 'vestis-seo-engine' ); ?></p>
 				<?php submit_button( __( 'Save metadata settings', 'vestis-seo-engine' ), 'primary', 'submit', false ); ?>
 			</form>
+			<hr>
+			<h2><?php esc_html_e( 'Individual page, post and product metadata', 'vestis-seo-engine' ); ?></h2>
+			<p><?php esc_html_e( 'Search published content to inspect its effective metadata and save entity-specific overrides.', 'vestis-seo-engine' ); ?></p>
+			<p>
+				<label for="ve-seo-entity-search"><strong><?php esc_html_e( 'Search content', 'vestis-seo-engine' ); ?></strong></label><br>
+				<input type="search" id="ve-seo-entity-search" class="regular-text" minlength="2">
+				<button type="button" class="button" id="ve-seo-entity-search-button"><?php esc_html_e( 'Search', 'vestis-seo-engine' ); ?></button>
+			</p>
+			<div id="ve-seo-entity-results" aria-live="polite"></div>
+			<section id="ve-seo-entity-editor" hidden>
+				<h3 id="ve-seo-entity-heading"></h3>
+				<p id="ve-seo-entity-context"></p>
+				<p><label for="ve-seo-entity-title"><strong><?php esc_html_e( 'SEO title override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="text" id="ve-seo-entity-title" maxlength="300"></p>
+				<p><label for="ve-seo-entity-description"><strong><?php esc_html_e( 'Meta description override', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="3" id="ve-seo-entity-description" maxlength="1000"></textarea></p>
+				<p><label for="ve-seo-entity-canonical"><strong><?php esc_html_e( 'Canonical URL override', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-entity-canonical" placeholder="<?php esc_attr_e( 'Leave blank to use the entity permalink', 'vestis-seo-engine' ); ?>"></p>
+				<p><?php esc_html_e( 'These fields show effective values. Saving them creates explicit overrides. Leave a field empty to inherit its global or template value.', 'vestis-seo-engine' ); ?></p>
+				<button type="button" class="button button-primary" id="ve-seo-entity-save"><?php esc_html_e( 'Save entity overrides', 'vestis-seo-engine' ); ?></button>
+			</section>
 		</div>
 		<?php
 	}
