@@ -90,6 +90,28 @@ ve_assert( '[REDACTED]' === $context['access_token'], 'logger redacts top-level 
 ve_assert( '[REDACTED]' === $context['nested']['password'] && 'visible' === $context['nested']['safe'], 'logger recursively redacts nested credentials' );
 ve_assert( 'warning' === $wpdb->last_insert['level'], 'logger preserves supported severity levels' );
 
+
+// Metadata value-object contract and normalization.
+require_once __DIR__ . '/../core/class-metadata.php';
+require_once __DIR__ . '/../core/contracts/interface-metadata-repository.php';
+$metadata = VE_SEO_Core_Metadata::from_array( array(
+	'title' => '  <b>Vestis Elites</b>  ',
+	'description' => 'Premium menswear <script>bad()</script> in Lagos.',
+	'canonical_url' => 'javascript:alert(1)',
+	'robots' => array( 'index' => false, 'follow' => true, 'unknown' => true ),
+	'open_graph' => array( 'title' => '  Editorial title  ', 'image' => 'https://example.com/social.jpg' ),
+	'twitter' => array( 'card' => 'invalid-card', 'description' => 'Social summary' ),
+	'unknown_field' => 'must be discarded',
+) );
+$normalized_metadata = $metadata->to_array();
+ve_assert( 'Vestis Elites' === $normalized_metadata['title'], 'metadata trims text and strips markup' );
+ve_assert( 'Premium menswear bad() in Lagos.' === $normalized_metadata['description'], 'metadata removes HTML tags from descriptions' );
+ve_assert( '' === $normalized_metadata['canonical_url'], 'metadata rejects non-HTTP canonical URLs' );
+ve_assert( false === $normalized_metadata['robots']['index'] && true === $normalized_metadata['robots']['follow'], 'metadata normalizes explicit robots directives' );
+ve_assert( ! array_key_exists( 'unknown_field', $normalized_metadata ), 'metadata discards unsupported fields' );
+ve_assert( 'https://example.com/social.jpg' === $normalized_metadata['open_graph']['image'], 'metadata accepts valid social image URLs' );
+ve_assert( 'summary_large_image' === $normalized_metadata['twitter']['card'], 'metadata normalizes unsupported Twitter card values to a safe default' );
+
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
 foreach ( $core_files as $core_file ) {
