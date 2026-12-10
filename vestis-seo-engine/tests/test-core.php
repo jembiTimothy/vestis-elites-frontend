@@ -95,6 +95,7 @@ ve_assert( 'warning' === $wpdb->last_insert['level'], 'logger preserves supporte
 
 // Metadata value-object contract and normalization.
 require_once __DIR__ . '/../core/class-metadata.php';
+require_once __DIR__ . '/../core/class-metadata-resolver.php';
 require_once __DIR__ . '/../core/contracts/interface-metadata-repository.php';
 $metadata = VE_SEO_Core_Metadata::from_array( array(
 	'title' => '  <b>Vestis Elites</b>  ',
@@ -145,6 +146,30 @@ $policy_without_rank_math = new VE_SEO_WordPress_Metadata_Output_Policy( $policy
 ve_assert( true === $policy_without_rank_math->can_render(), 'metadata output requires explicit engine ownership and no detected Rank Math' );
 $policy_settings->set( VE_SEO_WordPress_Metadata_Output_Policy::SETTING_KEY, 'unknown-owner' );
 ve_assert( false === ( new VE_SEO_WordPress_Metadata_Output_Policy( $policy_settings, false ) )->can_render(), 'unknown metadata ownership values fail closed' );
+
+
+$global_defaults = array(
+	'title' => 'Vestis Elites | Premium Menswear',
+	'description' => 'Premium menswear and bespoke tailoring in Lagos.',
+	'canonical_url' => 'https://vestiselites.com.ng/',
+	'robots' => array( 'index' => true, 'follow' => true ),
+	'open_graph' => array( 'title' => 'Vestis Elites', 'image' => 'https://vestiselites.com.ng/social-default.jpg' ),
+	'twitter' => array( 'card' => 'summary_large_image', 'title' => 'Vestis Elites' ),
+);
+$metadata_store->set( VE_SEO_Core_Metadata_Resolver::GLOBAL_DEFAULTS_KEY, $global_defaults );
+$metadata_repository->save( 'product', 51, VE_SEO_Core_Metadata::from_array( array(
+	'title' => '  Bespoke Suit  ',
+	'robots' => array( 'index' => false ),
+	'open_graph' => array( 'image' => 'https://vestiselites.com.ng/suit-social.jpg' ),
+) ) );
+$metadata_resolver = new VE_SEO_Core_Metadata_Resolver( $metadata_store, $metadata_repository );
+$resolved = $metadata_resolver->resolve( 'product', 51 )->to_array();
+ve_assert( 'Bespoke Suit' === $resolved['title'], 'entity metadata overrides the global title when explicitly supplied' );
+ve_assert( 'Premium menswear and bespoke tailoring in Lagos.' === $resolved['description'], 'entity metadata inherits the global description when omitted' );
+ve_assert( false === $resolved['robots']['index'] && true === $resolved['robots']['follow'], 'entity robots override preserves explicit false and inherits omitted directives' );
+ve_assert( 'https://vestiselites.com.ng/suit-social.jpg' === $resolved['open_graph']['image'], 'entity social image overrides global image' );
+ve_assert( 'Vestis Elites' === $resolved['open_graph']['title'], 'entity social metadata inherits omitted global fields' );
+ve_assert( 'Vestis Elites | Premium Menswear' === $metadata_resolver->resolve( 'page', 51 )->get( 'title' ), 'global defaults apply when an entity has no overrides' );
 
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
