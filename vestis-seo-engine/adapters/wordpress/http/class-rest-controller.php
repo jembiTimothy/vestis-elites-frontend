@@ -6,15 +6,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 require_once dirname( __DIR__ ) . '/services/class-metadata-settings-service.php';
 require_once dirname( __DIR__ ) . '/services/class-settings-store.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-service.php';
+require_once dirname( __DIR__, 3 ) . '/core/class-metadata-quality-analyzer.php';
 
 final class VE_SEO_Engine_REST_Controller {
 	private $metadata_settings;
 	private $metadata_service;
+	private $quality_analyzer;
 
 	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings = null ) {
 		$settings = $settings ? $settings : new VE_SEO_WordPress_Settings_Store();
 		$this->metadata_settings = new VE_SEO_WordPress_Metadata_Settings_Service( $settings );
 		$this->metadata_service = new VE_SEO_WordPress_Metadata_Service( $settings );
+		$this->quality_analyzer = new VE_SEO_Core_Metadata_Quality_Analyzer();
 	}
 
 	public function register_routes() {
@@ -99,8 +102,10 @@ final class VE_SEO_Engine_REST_Controller {
 		if ( ! $metadata ) {
 			return new WP_Error( 've_seo_entity_not_found', 'The requested content entity was not found.', array( 'status' => 404 ) );
 		}
+		$resolved = $metadata->to_array();
 		return rest_ensure_response( array(
-			'metadata' => $metadata->to_array(),
+			'metadata' => $resolved,
+			'quality' => $this->quality_analyzer->analyze( $resolved ),
 			'permalink' => esc_url_raw( get_permalink( $id ), array( 'http', 'https' ) ),
 		) );
 	}
