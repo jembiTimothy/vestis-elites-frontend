@@ -16,6 +16,19 @@ function current_user_can( $capability ) { return 'manage_options' === $capabili
 function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
+function absint( $value ) { return abs( (int) $value ); }
+function get_post( $post_id ) { return 42 === (int) $post_id ? (object) array( 'ID' => 42, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.' ) : null; }
+function get_the_title( $post ) { return 'Linen Two-Piece'; }
+function get_the_excerpt( $post ) { return ''; }
+function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
+function wp_strip_all_tags( $text ) { return strip_tags( $text ); }
+function get_bloginfo( $show ) { return 'Vestis Elites'; }
+function get_the_terms( $post_id, $taxonomy ) { return 'product_cat' === $taxonomy ? array( (object) array( 'name' => 'Suits' ) ) : array(); }
+function wc_get_product( $post_id ) { return new class { public function get_name() { return 'Linen Two-Piece'; } public function get_sku() { return 'VE-042'; } }; }
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
+function get_permalink( $post_id ) { return 'https://vestiselites.com.ng/product/linen-two-piece/'; }
+function esc_url_raw( $url, $protocols = null ) { return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : ''; }
+
 function register_activation_hook( $file, $callback ) { $GLOBALS['ve_wp_activation'] = $callback; }
 function ve_wp_assert( $condition, $message ) {
 	if ( ! $condition ) { fwrite( STDERR, "FAIL: {$message}\n" ); exit( 1 ); }
@@ -45,4 +58,12 @@ VE_SEO_Engine::instance()->boot();
 ve_wp_assert( $rest_hook_count === count( $GLOBALS['ve_wp_hooks']['rest_api_init'] ), 'engine boot is idempotent for REST hook registration' );
 ve_wp_assert( $admin_hook_count === count( $GLOBALS['ve_wp_hooks']['admin_init'] ), 'engine boot is idempotent for admin hook registration' );
 
+
+$context_provider = new VE_SEO_WordPress_Content_Context_Provider();
+$context = $context_provider->get_context( 42 );
+ve_wp_assert( 'Linen Two-Piece' === $context['title'] && 'Vestis Elites' === $context['site_name'], 'content context provider supplies WordPress title and site name' );
+ve_wp_assert( 'Linen Two-Piece' === $context['product_name'] && 'VE-042' === $context['sku'], 'WooCommerce context provider supplies product name and SKU' );
+ve_wp_assert( 'Suits' === $context['category'] && '' !== $context['excerpt'], 'content context provider supplies product category and fallback excerpt' );
+ve_wp_assert( '' === $context_provider->get_permalink( 999 ), 'content context provider safely handles missing entities' );
+ve_wp_assert( 'https://vestiselites.com.ng/product/linen-two-piece/' === $context_provider->get_permalink( 42 ), 'content context provider returns a validated entity permalink' );
 echo "WordPress adapter integration tests passed.\n";
