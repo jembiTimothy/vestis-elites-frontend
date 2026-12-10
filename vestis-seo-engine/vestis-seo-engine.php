@@ -38,6 +38,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-se
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-settings-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-metadata-output-policy.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/admin/class-admin-page.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/lifecycle/class-engine.php';
 
 register_activation_hook( __FILE__, array( 'VE_SEO_Engine_Database', 'install' ) );
