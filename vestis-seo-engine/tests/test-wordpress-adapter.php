@@ -6,6 +6,9 @@
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'WP_REST_Server_READABLE', 'GET' );
 class WP_REST_Server { const READABLE = 'GET'; }
+class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { return $this->params; } }
 $GLOBALS['ve_wp_hooks'] = array();
 $GLOBALS['ve_wp_routes'] = array();
 $GLOBALS['ve_wp_can_manage'] = false;
@@ -93,5 +96,22 @@ $service_repository->save( 'product', 42, VE_SEO_Core_Metadata::from_array( arra
 $overridden_service_metadata = $metadata_service->resolve_for_post( 42 );
 ve_wp_assert( 'https://vestiselites.com.ng/collections/linen/' === $overridden_service_metadata->get( 'canonical_url' ), 'metadata service preserves an explicit entity canonical override' );
 ve_wp_assert( null === $metadata_service->resolve_for_post( 999 ), 'metadata service returns null for a missing WordPress entity' );
+
+
+$settings_route_key = 've-seo/v1/settings';
+ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $settings_route_key ] ), 'metadata settings route registers under the versioned REST namespace' );
+$settings_endpoints = $GLOBALS['ve_wp_routes'][ $settings_route_key ];
+ve_wp_assert( 2 === count( $settings_endpoints ), 'metadata settings route exposes separate read and write methods' );
+ve_wp_assert( false === call_user_func( $settings_endpoints[0]['permission_callback'] ), 'metadata settings endpoint denies non-administrators' );
+$GLOBALS['ve_wp_can_manage'] = true;
+$settings_response = call_user_func( $settings_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array(
+	'global_defaults' => array( 'title' => 'Vestis Elites | Premium Menswear', 'canonical_url' => 'https://vestiselites.com.ng/' ),
+	'templates' => array( 'title' => '{title} | {site_name}', 'description' => '{excerpt} SKU {sku}' ),
+) ) );
+ve_wp_assert( is_array( $settings_response ) && 'Vestis Elites | Premium Menswear' === $settings_response['global_defaults']['title'], 'metadata settings endpoint saves and returns global defaults' );
+ve_wp_assert( '' === $settings_response['global_defaults']['canonical_url'], 'metadata settings endpoint rejects global canonical URL inheritance' );
+ve_wp_assert( '{title} | {site_name}' === $settings_response['templates']['title'], 'metadata settings endpoint saves validated templates' );
+$invalid_settings_response = call_user_func( $settings_endpoints[1]['callback'], new VE_SEO_Test_REST_Request( array( 'templates' => array( 'title' => '{title} {unapproved_token}' ) ) ) );
+ve_wp_assert( $invalid_settings_response instanceof WP_Error && 've_seo_unknown_template_token' === $invalid_settings_response->get_error_code(), 'metadata settings endpoint rejects unsupported template tokens' );
 
 echo "WordPress adapter integration tests passed.\n";
