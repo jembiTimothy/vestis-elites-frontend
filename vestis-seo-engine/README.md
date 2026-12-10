@@ -16,6 +16,9 @@ Included:
 - Portable metadata value object for titles, descriptions, canonical URLs, robots directives, Open Graph and Twitter fields.
 - Field-level global defaults and explicit entity override resolution, including explicit boolean `false` values.
 - Allow-listed metadata templates with `{title}`, `{site_name}`, `{excerpt}`, `{product_name}`, `{category}` and `{sku}` tokens.
+- Portable Schema.org JSON-LD document model with bounded graph size/depth, supported-type validation and script-context-safe JSON encoding.
+- WordPress schema graph generation for Organization, WebSite, WebPage, Article, Product, Offer, ImageObject and BreadcrumbList nodes using published content and WooCommerce product data.
+- Fail-closed schema output adapter that shares the existing explicit engine-ownership and Rank Math conflict policy; output remains disabled by default.
 - WordPress content-context adapter for posts, pages and WooCommerce products.
 - Composed WordPress metadata service that resolves templates, entity overrides and entity-specific canonical permalinks.
 - WordPress metadata repository adapter using namespaced engine settings records.
@@ -30,7 +33,7 @@ Included:
 Not yet included:
 - Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
 - Front-end metadata output hooks and output integration.
-- Schema generation.
+- Schema settings UI and entity-level schema overrides.
 - Sitemap or robots.txt control.
 - Redirect management.
 - Crawl/indexing controls.
@@ -56,9 +59,17 @@ The administration screen searches published WordPress pages, posts and WooComme
 - WooCommerce-specific product name and SKU values are retrieved only in the WordPress adapter. The portable core remains CMS-independent.
 - Template configuration remains stored under `metadata_templates`. Legacy top-level `title` and `description` template keys remain supported; optional `page`, `post` and `product` groups provide type-specific `title` and `description` values. Global defaults are stored under `global_metadata_defaults`.
 
+## Structured data and schema
+
+The portable core represents Schema.org JSON-LD as a validated graph document. It fixes the context to `https://schema.org`, permits only the supported schema node types, rejects unsupported PHP objects/resources and control characters, bounds graph size and nesting depth, and serializes with JSON_HEX flags to prevent a value from terminating the enclosing script element.
+
+The WordPress adapter builds entity-specific graphs for published pages, posts and WooCommerce products. Shared graph nodes describe the Organization, WebSite and WebPage. Posts receive Article data; products receive Product and, when a valid WooCommerce price is available, Offer data with the store currency and stock availability. A BreadcrumbList is included. Featured images are included only when WordPress reports a valid featured image URL. The builder does not write content or persist schema.
+
+The front-end adapter is registered on `wp_head`, but emits JSON-LD only for singular supported content when the existing explicit output-ownership policy allows the Vestis engine and Rank Math is not detected. The default owner is `disabled`; therefore registering the adapter does not itself enable schema output. Schema settings UI, custom schema overrides, richer taxonomy breadcrumbs, and real-site rich-result validation remain future work.
+
 ## Metadata ownership and Rank Math safety
 
-Metadata output is disabled by default. The ownership setting is `metadata_output_owner` and accepts only `disabled`, `rank_math` or `vestis_engine`.
+Metadata output is disabled by default. The ownership setting is `metadata_output_owner` and accepts only `disabled`, `rank_math` or `vestis_engine`. The same fail-closed policy gates the schema output adapter; schema is not emitted while ownership is disabled, assigned to Rank Math, invalid, or Rank Math is detected.
 
 The WordPress policy blocks engine output whenever Rank Math is detected, even if the engine has been configured as the owner. Engine output can only be enabled when the ownership value is explicitly set to `vestis_engine` and Rank Math is no longer detected. This policy does not deactivate Rank Math or migrate its data. Do not change ownership or activate output until migration and staging verification are complete.
 
