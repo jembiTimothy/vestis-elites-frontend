@@ -22,9 +22,11 @@ Included:
 - Versioned REST namespace: `/wp-json/ve-seo/v1`.
 - Administrator-protected health endpoint: `GET /wp-json/ve-seo/v1/health`.
 - Administrator-protected metadata settings endpoints: `GET` and `POST /wp-json/ve-seo/v1/settings`.
+- Administrator-protected content search: `GET /wp-json/ve-seo/v1/entities?search=...`.
+- Administrator-protected entity metadata endpoints: `GET` and `POST /wp-json/ve-seo/v1/metadata/{id}`.
 
 Not yet included:
-- Native WordPress administration screen for global metadata defaults and title/description templates.
+- Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
 - Front-end metadata output hooks and output integration.
 - Schema generation.
 - Sitemap or robots.txt control.
@@ -37,6 +39,10 @@ Not yet included:
 ## Metadata administration
 
 The WordPress dashboard menu **Vestis SEO** provides a native settings screen for global fallback title/description values and title/description templates. It loads only on its own admin page and communicates with the versioned REST API using the WordPress REST nonce. The endpoints require the `manage_options` capability. Templates are validated against the allow-listed token set before settings are persisted. This interface does not enable front-end output or change Rank Math ownership.
+
+## Entity metadata editing
+
+The administration screen searches published WordPress pages, posts and WooCommerce products. Selecting an entity loads its effective metadata after global defaults, templates and saved overrides have been resolved. The editor compares the submitted values with the loaded values and sends only fields that changed. The service preserves existing field-level provenance and partial nested overrides. Entity writes validate field names, types, lengths and canonical URL schemes. The search and metadata routes require `manage_options`; the editor does not expose draft or private content.
 
 ## Metadata resolution rules
 
