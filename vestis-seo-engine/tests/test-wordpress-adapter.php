@@ -129,6 +129,12 @@ ve_wp_assert( null === $metadata_service->resolve_for_post( 999 ), 'metadata ser
 
 
 $schema_settings_route = $GLOBALS['ve_wp_routes']['ve-seo/v1/schema/settings'];
+// Exercise preview through a controller with an injected in-memory settings store.
+// The plugin's bootstrapped controller correctly uses the production WordPress store;
+// this isolated test must not accidentally invoke database-backed WordPress functions.
+$preview_settings = new VE_SEO_WP_Test_Settings();
+$preview_controller = new VE_SEO_Engine_REST_Controller( $preview_settings );
+$preview_controller->register_routes();
 $schema_preview_route = $GLOBALS['ve_wp_routes']['ve-seo/v1/schema/preview/(?P<id>\\d+)'];
 $GLOBALS['ve_wp_can_manage'] = false;
 ve_wp_assert( false === call_user_func( $schema_preview_route['permission_callback'] ), 'schema preview denies non-administrators' );
@@ -136,6 +142,7 @@ $GLOBALS['ve_wp_can_manage'] = true;
 $schema_preview = call_user_func( $schema_preview_route['callback'], new VE_SEO_Test_REST_Request( array( 'id' => 42 ) ) );
 ve_wp_assert( ! ( $schema_preview instanceof WP_Error ) && true === $schema_preview['diagnostics']['valid'], 'administrator schema preview returns a validated graph without enabling output' );
 ve_wp_assert( false === $schema_preview['enabled'], 'schema preview does not enable front-end output' );
+ve_wp_assert( array() === $preview_settings->get( 'schema_settings', array() ), 'schema preview does not persist or mutate schema settings' );
 
 $settings_route_key = 've-seo/v1/settings';
 ve_wp_assert( isset( $GLOBALS['ve_wp_routes'][ $settings_route_key ] ), 'metadata settings route registers under the versioned REST namespace' );
