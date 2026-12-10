@@ -128,6 +128,26 @@
 		};
 	}
 
+	function renderQuality(quality) {
+		var panel = document.getElementById('ve-seo-quality-panel');
+		panel.textContent = '';
+		var heading = document.createElement('p');
+		var score = quality && typeof quality.score === 'number' ? quality.score : '—';
+		var grade = quality && quality.grade ? quality.grade.replace(/_/g, ' ') : 'unavailable';
+		heading.textContent = 'Metadata quality: ' + score + '/100 (' + grade + ')';
+		panel.appendChild(heading);
+		var list = document.createElement('ul');
+		(quality && Array.isArray(quality.issues) ? quality.issues : []).forEach(function (issue) {
+			var item = document.createElement('li');
+			item.textContent = '[' + issue.severity + '] ' + issue.message;
+			list.appendChild(item);
+		});
+		if (list.childNodes.length) panel.appendChild(list);
+		var note = document.createElement('p');
+		note.textContent = quality && quality.guidance ? quality.guidance : 'Quality guidance is advisory.';
+		panel.appendChild(note);
+	}
+
 	function loadEntity(entity) {
 		selectedEntity = entity;
 		entityEditor.hidden = true;
@@ -153,6 +173,7 @@
 			document.getElementById('ve-seo-twitter-image').value = twitter.image || '';
 			entityBaseline = collectEntityValues();
 			entityEditor.hidden = false;
+			renderQuality(data.quality);
 			updateEntityPreview();
 			entityResults.textContent = '';
 			setStatus(VESEOAdmin.strings.entityLoaded, false);
@@ -224,6 +245,7 @@
 			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
 			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
 			entityBaseline = collectEntityValues();
+			renderQuality(data.quality);
 			setStatus(VESEOAdmin.strings.entitySaved, false);
 		}).catch(function (error) {
 			setStatus(error.message || VESEOAdmin.strings.saveError, true);
