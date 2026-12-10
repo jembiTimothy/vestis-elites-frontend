@@ -97,6 +97,7 @@ ve_assert( 'warning' === $wpdb->last_insert['level'], 'logger preserves supporte
 require_once __DIR__ . '/../core/class-metadata.php';
 require_once __DIR__ . '/../core/class-metadata-template-renderer.php';
 require_once __DIR__ . '/../core/class-metadata-resolver.php';
+require_once __DIR__ . '/../core/class-metadata-quality-analyzer.php';
 require_once __DIR__ . '/../core/contracts/interface-metadata-repository.php';
 $metadata = VE_SEO_Core_Metadata::from_array( array(
 	'title' => '  <b>Vestis Elites</b>  ',
@@ -115,6 +116,26 @@ ve_assert( false === $normalized_metadata['robots']['index'] && true === $normal
 ve_assert( ! array_key_exists( 'unknown_field', $normalized_metadata ), 'metadata discards unsupported fields' );
 ve_assert( 'https://example.com/social.jpg' === $normalized_metadata['open_graph']['image'], 'metadata accepts valid social image URLs' );
 ve_assert( 'summary_large_image' === $normalized_metadata['twitter']['card'], 'metadata normalizes unsupported Twitter card values to a safe default' );
+
+$quality_analyzer = new VE_SEO_Core_Metadata_Quality_Analyzer();
+$weak_quality = $quality_analyzer->analyze( array() );
+ve_assert( 40 === $weak_quality['score'] && 'poor' === $weak_quality['grade'], 'metadata quality analyzer identifies missing title, description and canonical fields' );
+$good_quality = $quality_analyzer->analyze( array(
+	'title' => 'Premium Bespoke Menswear and Tailoring | Vestis Elites',
+	'description' => 'Discover premium bespoke menswear, tailored suits and refined wardrobe services from Vestis Elites. Book a private consultation in Lagos today.',
+	'canonical_url' => 'https://vestiselites.com.ng/atelier/',
+	'robots' => array( 'index' => true ),
+	'open_graph' => array( 'title' => 'Vestis Elites Atelier', 'image' => 'https://vestiselites.com.ng/atelier-social.jpg' ),
+) );
+ve_assert( 100 === $good_quality['score'] && 'excellent' === $good_quality['grade'] && 0 === $good_quality['issue_count'], 'metadata quality analyzer recognizes complete, well-sized metadata' );
+$noindex_quality = $quality_analyzer->analyze( array(
+	'title' => 'Premium Bespoke Menswear and Tailoring | Vestis Elites',
+	'description' => 'Discover premium bespoke menswear, tailored suits and refined wardrobe services from Vestis Elites. Book a private consultation in Lagos today.',
+	'canonical_url' => 'https://vestiselites.com.ng/atelier/',
+	'robots' => array( 'index' => false ),
+	'open_graph' => array( 'title' => 'Vestis Elites Atelier', 'image' => 'https://vestiselites.com.ng/atelier-social.jpg' ),
+) );
+ve_assert( 'noindex_enabled' === $noindex_quality['issues'][0]['code'], 'metadata quality analyzer flags intentional noindex for administrator review' );
 
 
 final class VE_SEO_Test_Settings_Store implements VE_SEO_Core_Settings_Store_Interface {
