@@ -125,6 +125,7 @@ final class VE_SEO_WordPress_Admin_Page {
 					<p><small id="ve-seo-entity-preview-count"></small></p>
 				</div>
 				<p><?php esc_html_e( 'These fields show effective values. Saving them creates explicit overrides. Leave a field empty to inherit its global or template value.', 'vestis-seo-engine' ); ?></p>
+				<div class="notice notice-warning inline" id="ve-seo-quality-panel" aria-live="polite"><p><?php esc_html_e( 'Metadata quality assessment will appear here.', 'vestis-seo-engine' ); ?></p></div>
 				<button type="button" class="button button-primary" id="ve-seo-entity-save"><?php esc_html_e( 'Save entity overrides', 'vestis-seo-engine' ); ?></button>
 			</section>
 		</div>
