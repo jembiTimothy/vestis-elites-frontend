@@ -60,7 +60,18 @@ final class VE_SEO_Core_Metadata {
 	 */
 	public function with_overrides( array $overrides ) {
 		$incoming = self::from_array( $overrides );
-		$values = array_replace_recursive( $this->values, $incoming->values );
+		$values = $this->values;
+		foreach ( array( 'title', 'description', 'canonical_url' ) as $field ) {
+			if ( array_key_exists( $field, $overrides ) ) { $values[ $field ] = $incoming->values[ $field ]; }
+		}
+		foreach ( array( 'robots', 'open_graph', 'twitter' ) as $field ) {
+			if ( ! isset( $overrides[ $field ] ) || ! is_array( $overrides[ $field ] ) ) { continue; }
+			foreach ( array_keys( $overrides[ $field ] ) as $child ) {
+				if ( array_key_exists( $child, $incoming->values[ $field ] ) ) {
+					$values[ $field ][ $child ] = $incoming->values[ $field ][ $child ];
+				}
+			}
+		}
 		$provided = array_values( array_unique( array_merge( $this->provided, $incoming->provided ) ) );
 		return new self( $values, $provided );
 	}
