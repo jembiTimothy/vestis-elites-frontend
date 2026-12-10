@@ -34,6 +34,8 @@ final class VE_SEO_WordPress_Admin_Page {
 			'entitiesUrl' => esc_url_raw( rest_url( 've-seo/v1/entities' ) ),
 			'metadataUrl' => esc_url_raw( rest_url( 've-seo/v1/metadata/' ) ),
 			'auditUrl' => esc_url_raw( rest_url( 've-seo/v1/audit/metadata' ) ),
+			'schemaSettingsUrl' => esc_url_raw( rest_url( 've-seo/v1/schema/settings' ) ),
+			'schemaPreviewUrl' => esc_url_raw( rest_url( 've-seo/v1/schema/preview/' ) ),
 			'nonce' => wp_create_nonce( 'wp_rest' ),
 			'strings' => array(
 				'loading' => __( 'Loading settings…', 'vestis-seo-engine' ),
@@ -95,6 +97,26 @@ final class VE_SEO_WordPress_Admin_Page {
 			</div>
 				<?php submit_button( __( 'Save metadata settings', 'vestis-seo-engine' ), 'primary', 'submit', false ); ?>
 			</form>
+			<hr>
+			<h2><?php esc_html_e( 'Structured data (Schema.org)', 'vestis-seo-engine' ); ?></h2>
+			<p><?php esc_html_e( 'Configure the organization identity used in structured data. Front-end schema output is separately gated by engine ownership and remains disabled unless explicitly enabled.', 'vestis-seo-engine' ); ?></p>
+			<div id="ve-seo-schema-status" role="status" aria-live="polite"><?php esc_html_e( 'Loading schema settings…', 'vestis-seo-engine' ); ?></div>
+			<form id="ve-seo-schema-settings" novalidate>
+				<p><label><input type="checkbox" id="ve-seo-schema-enabled"> <?php esc_html_e( 'Enable Vestis SEO schema output (requires engine ownership and no Rank Math conflict)', 'vestis-seo-engine' ); ?></label></p>
+				<p><label for="ve-seo-schema-organization-name"><strong><?php esc_html_e( 'Organization name', 'vestis-seo-engine' ); ?></strong></label><br><input class="regular-text" type="text" id="ve-seo-schema-organization-name" maxlength="160" required></p>
+				<p><label for="ve-seo-schema-organization-url"><strong><?php esc_html_e( 'Organization URL', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-schema-organization-url" required></p>
+				<p><label for="ve-seo-schema-logo-url"><strong><?php esc_html_e( 'Organization logo URL (optional)', 'vestis-seo-engine' ); ?></strong></label><br><input class="large-text" type="url" id="ve-seo-schema-logo-url"></p>
+				<p><label for="ve-seo-schema-same-as"><strong><?php esc_html_e( 'Social profile URLs (one per line, maximum 10)', 'vestis-seo-engine' ); ?></strong></label><br><textarea class="large-text" rows="4" id="ve-seo-schema-same-as"></textarea></p>
+				<p><?php esc_html_e( 'Output policy:', 'vestis-seo-engine' ); ?> <strong id="ve-seo-schema-policy">Loading…</strong></p>
+				<?php submit_button( __( 'Save schema settings', 'vestis-seo-engine' ), 'secondary', 'submit', false ); ?>
+			</form>
+			<div class="notice notice-info inline">
+				<p><strong><?php esc_html_e( 'Schema preview (read-only)', 'vestis-seo-engine' ); ?></strong></p>
+				<label for="ve-seo-schema-preview-id"><?php esc_html_e( 'Published page, post or product ID', 'vestis-seo-engine' ); ?></label>
+				<input type="number" min="1" step="1" id="ve-seo-schema-preview-id">
+				<button type="button" class="button" id="ve-seo-schema-preview-button"><?php esc_html_e( 'Preview schema', 'vestis-seo-engine' ); ?></button>
+				<pre id="ve-seo-schema-preview-result" style="max-height:360px;overflow:auto;white-space:pre-wrap;"></pre>
+			</div>
 			<hr>
 			<h2><?php esc_html_e( 'Site-wide metadata audit', 'vestis-seo-engine' ); ?></h2>
 			<p><?php esc_html_e( 'Scan up to 1,000 published pages, posts and products for duplicate SEO titles and meta descriptions. The audit is read-only.', 'vestis-seo-engine' ); ?></p>
