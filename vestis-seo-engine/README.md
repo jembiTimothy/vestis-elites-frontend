@@ -50,11 +50,11 @@ The administration screen searches published WordPress pages, posts and WooComme
 
 - Global metadata defaults provide shared title, description, robots and social defaults. Explicit entity values override matching fields; omitted fields inherit.
 - Empty entity text does not erase an inherited value. Explicit boolean `false` remains a valid override for robots directives.
-- Title and description templates are applied only when the entity does not supply an explicit non-empty value.
+- Resolution precedence is explicit entity metadata, matching content-type template, legacy generic/global template, then native WordPress title/excerpt context. Each field resolves independently; an empty or missing type-specific template falls back to its generic counterpart. Explicit entity values always win.
 - Template tokens are allow-listed. Unknown or missing tokens resolve to empty text; HTML markup is stripped from token values.
 - Canonical URLs are entity-specific. A global canonical URL is never inherited by every page or product. The WordPress adapter uses the entity permalink unless an explicit entity canonical override is saved.
 - WooCommerce-specific product name and SKU values are retrieved only in the WordPress adapter. The portable core remains CMS-independent.
-- Template configuration is stored under `metadata_templates`; global defaults are stored under `global_metadata_defaults`.
+- Template configuration remains stored under `metadata_templates`. Legacy top-level `title` and `description` template keys remain supported; optional `page`, `post` and `product` groups provide type-specific `title` and `description` values. Global defaults are stored under `global_metadata_defaults`.
 
 ## Metadata ownership and Rank Math safety
 
