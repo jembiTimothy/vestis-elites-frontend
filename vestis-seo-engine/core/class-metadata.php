@@ -4,9 +4,11 @@
  */
 final class VE_SEO_Core_Metadata {
 	private $values;
+	private $provided;
 
-	private function __construct( array $values ) {
+	private function __construct( array $values, array $provided ) {
 		$this->values = $values;
+		$this->provided = $provided;
 	}
 
 	/**
@@ -24,12 +26,27 @@ final class VE_SEO_Core_Metadata {
 			'open_graph' => self::normalize_social( $input['open_graph'] ?? array() ),
 			'twitter' => self::normalize_twitter( $input['twitter'] ?? array() ),
 		);
-		return new self( $values );
+		$provided = array();
+		foreach ( array( 'title', 'description', 'canonical_url', 'robots', 'open_graph', 'twitter' ) as $field ) {
+			if ( array_key_exists( $field, $input ) ) {
+				if ( is_array( $input[ $field ] ) ) {
+					foreach ( $input[ $field ] as $child => $unused ) { $provided[] = $field . '.' . $child; }
+				} else {
+					$provided[] = $field;
+				}
+			}
+		}
+		return new self( $values, $provided );
 	}
 
 	/** @return array */
 	public function to_array() {
 		return $this->values;
+	}
+
+	/** Whether an input field or nested field was explicitly supplied. */
+	public function has( $path ) {
+		return in_array( $path, $this->provided, true );
 	}
 
 	/** @return mixed */
