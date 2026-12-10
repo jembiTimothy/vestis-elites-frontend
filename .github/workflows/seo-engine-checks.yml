@@ -27,3 +27,4 @@ jobs:
         run: |
           php vestis-seo-engine/tests/test-core.php
           php vestis-seo-engine/tests/test-bootstrap.php
+          php vestis-seo-engine/tests/test-wordpress-adapter.php
