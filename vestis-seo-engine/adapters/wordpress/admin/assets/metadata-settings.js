@@ -15,6 +15,7 @@
 	var entityResults = document.getElementById('ve-seo-entity-results');
 	var entityEditor = document.getElementById('ve-seo-entity-editor');
 	var selectedEntity = null;
+	var entityBaseline = null;
 
 	function setStatus(message, isError) {
 		status.textContent = message;
@@ -92,6 +93,11 @@
 			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
 			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
 			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
+			entityBaseline = {
+				title: document.getElementById('ve-seo-entity-title').value,
+				description: document.getElementById('ve-seo-entity-description').value,
+				canonical_url: document.getElementById('ve-seo-entity-canonical').value
+			};
 			entityEditor.hidden = false;
 			entityResults.textContent = '';
 			setStatus(VESEOAdmin.strings.entityLoaded, false);
@@ -141,15 +147,25 @@
 		if (!selectedEntity) return;
 		var button = this;
 		button.disabled = true;
-		var payload = {
+		var current = {
 			title: document.getElementById('ve-seo-entity-title').value,
 			description: document.getElementById('ve-seo-entity-description').value,
 			canonical_url: document.getElementById('ve-seo-entity-canonical').value
 		};
+		var payload = {};
+		Object.keys(current).forEach(function (key) {
+			if (entityBaseline && current[key] !== entityBaseline[key]) payload[key] = current[key];
+		});
+		if (!Object.keys(payload).length) {
+			setStatus('No entity metadata changes to save.', false);
+			button.disabled = false;
+			return;
+		}
 		request(VESEOAdmin.metadataUrl + encodeURIComponent(selectedEntity.id), 'POST', payload).then(function (data) {
 			document.getElementById('ve-seo-entity-title').value = (data.metadata && data.metadata.title) || '';
 			document.getElementById('ve-seo-entity-description').value = (data.metadata && data.metadata.description) || '';
 			document.getElementById('ve-seo-entity-canonical').value = (data.metadata && data.metadata.canonical_url) || '';
+			entityBaseline = current;
 			setStatus(VESEOAdmin.strings.entitySaved, false);
 		}).catch(function (error) {
 			setStatus(error.message || VESEOAdmin.strings.saveError, true);
