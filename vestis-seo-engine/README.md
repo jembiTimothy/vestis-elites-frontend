@@ -4,7 +4,7 @@ Independent, modular SEO management engine for Vestis Elites. The plugin is isol
 
 ## Current release
 
-**0.1.0 — Core foundation and metadata persistence groundwork**
+**0.1.0 — Core foundation, metadata resolution and WordPress content context**
 
 Included:
 - WordPress plugin bootstrap and lifecycle adapter.
@@ -12,6 +12,10 @@ Included:
 - Dedicated settings and structured event-log tables.
 - Platform-neutral module, settings-store, logger and metadata-repository contracts.
 - Portable metadata value object for titles, descriptions, canonical URLs, robots directives, Open Graph and Twitter fields.
+- Field-level global defaults and explicit entity override resolution, including explicit boolean `false` values.
+- Allow-listed metadata templates with `{title}`, `{site_name}`, `{excerpt}`, `{product_name}`, `{category}` and `{sku}` tokens.
+- WordPress content-context adapter for posts, pages and WooCommerce products.
+- Composed WordPress metadata service that resolves templates, entity overrides and entity-specific canonical permalinks.
 - WordPress metadata repository adapter using namespaced engine settings records.
 - Fail-closed metadata output ownership policy.
 - WordPress persistence, logging, REST and lifecycle adapters.
@@ -19,13 +23,25 @@ Included:
 - Administrator-protected health endpoint: `GET /wp-json/ve-seo/v1/health`.
 
 Not yet included:
-- Metadata editor, defaults/override resolver or front-end metadata output.
+- Metadata editor and administrative settings interface.
+- Front-end metadata output hooks and output integration.
 - Schema generation.
 - Sitemap or robots.txt control.
 - Redirect management.
 - Crawl/indexing controls.
 - Dashboard UI.
 - Rank Math migration or deactivation.
+
+
+## Metadata resolution rules
+
+- Global metadata defaults provide shared title, description, robots and social defaults. Explicit entity values override matching fields; omitted fields inherit.
+- Empty entity text does not erase an inherited value. Explicit boolean `false` remains a valid override for robots directives.
+- Title and description templates are applied only when the entity does not supply an explicit non-empty value.
+- Template tokens are allow-listed. Unknown or missing tokens resolve to empty text; HTML markup is stripped from token values.
+- Canonical URLs are entity-specific. A global canonical URL is never inherited by every page or product. The WordPress adapter uses the entity permalink unless an explicit entity canonical override is saved.
+- WooCommerce-specific product name and SKU values are retrieved only in the WordPress adapter. The portable core remains CMS-independent.
+- Template configuration is stored under `metadata_templates`; global defaults are stored under `global_metadata_defaults`.
 
 ## Metadata ownership and Rank Math safety
 
