@@ -26,8 +26,9 @@ final class VE_SEO_Core_Metadata {
 			'open_graph' => self::normalize_social( $input['open_graph'] ?? array() ),
 			'twitter' => self::normalize_twitter( $input['twitter'] ?? array() ),
 		);
-		$provided = array();
+		$provided = isset( $input['_provided'] ) && is_array( $input['_provided'] ) ? array_values( array_filter( $input['_provided'], 'is_string' ) ) : array();
 		foreach ( array( 'title', 'description', 'canonical_url', 'robots', 'open_graph', 'twitter' ) as $field ) {
+			if ( ! empty( $provided ) ) { break; }
 			if ( array_key_exists( $field, $input ) ) {
 				if ( is_array( $input[ $field ] ) ) {
 					foreach ( $input[ $field ] as $child => $unused ) { $provided[] = $field . '.' . $child; }
@@ -42,6 +43,11 @@ final class VE_SEO_Core_Metadata {
 	/** @return array */
 	public function to_array() {
 		return $this->values;
+	}
+
+	/** Persist normalized values together with explicit-field provenance. */
+	public function to_storage_array() {
+		return $this->values + array( '_provided' => $this->provided );
 	}
 
 	/** Whether an input field or nested field was explicitly supplied. */
