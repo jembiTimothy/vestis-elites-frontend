@@ -21,9 +21,10 @@ Included:
 - WordPress persistence, logging, REST and lifecycle adapters.
 - Versioned REST namespace: `/wp-json/ve-seo/v1`.
 - Administrator-protected health endpoint: `GET /wp-json/ve-seo/v1/health`.
+- Administrator-protected metadata settings endpoints: `GET` and `POST /wp-json/ve-seo/v1/settings`.
 
 Not yet included:
-- Metadata editor and administrative settings interface.
+- Native WordPress administration screen for global metadata defaults and title/description templates.
 - Front-end metadata output hooks and output integration.
 - Schema generation.
 - Sitemap or robots.txt control.
@@ -32,6 +33,10 @@ Not yet included:
 - Dashboard UI.
 - Rank Math migration or deactivation.
 
+
+## Metadata administration
+
+The WordPress dashboard menu **Vestis SEO** provides a native settings screen for global fallback title/description values and title/description templates. It loads only on its own admin page and communicates with the versioned REST API using the WordPress REST nonce. The endpoints require the `manage_options` capability. Templates are validated against the allow-listed token set before settings are persisted. This interface does not enable front-end output or change Rank Math ownership.
 
 ## Metadata resolution rules
 
