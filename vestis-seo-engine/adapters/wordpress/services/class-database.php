@@ -17,7 +17,9 @@ final class VE_SEO_Engine_Database {
 	 */
 	public static function install() {
 		global $wpdb;
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
 		$charset_collate = $wpdb->get_charset_collate();
 		$settings_table = $wpdb->prefix . 've_seo_settings';
 		$logs_table = $wpdb->prefix . 've_seo_logs';
