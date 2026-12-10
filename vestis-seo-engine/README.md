@@ -4,19 +4,22 @@ Independent, modular SEO management engine for Vestis Elites. The plugin is isol
 
 ## Current release
 
-**0.1.0 — Core foundation**
+**0.1.0 — Core foundation and metadata persistence groundwork**
 
 Included:
 - WordPress plugin bootstrap and lifecycle adapter.
-- Engine-owned, versioned database installation.
+- Engine-owned, versioned database installation with post-install table verification.
 - Dedicated settings and structured event-log tables.
-- Platform-neutral module, settings-store and logger contracts.
+- Platform-neutral module, settings-store, logger and metadata-repository contracts.
+- Portable metadata value object for titles, descriptions, canonical URLs, robots directives, Open Graph and Twitter fields.
+- WordPress metadata repository adapter using namespaced engine settings records.
+- Fail-closed metadata output ownership policy.
 - WordPress persistence, logging, REST and lifecycle adapters.
 - Versioned REST namespace: `/wp-json/ve-seo/v1`.
 - Administrator-protected health endpoint: `GET /wp-json/ve-seo/v1/health`.
 
 Not yet included:
-- Metadata output or editing.
+- Metadata editor, defaults/override resolver or front-end metadata output.
 - Schema generation.
 - Sitemap or robots.txt control.
 - Redirect management.
@@ -24,13 +27,19 @@ Not yet included:
 - Dashboard UI.
 - Rank Math migration or deactivation.
 
+## Metadata ownership and Rank Math safety
+
+Metadata output is disabled by default. The ownership setting is `metadata_output_owner` and accepts only `disabled`, `rank_math` or `vestis_engine`.
+
+The WordPress policy blocks engine output whenever Rank Math is detected, even if the engine has been configured as the owner. Engine output can only be enabled when the ownership value is explicitly set to `vestis_engine` and Rank Math is no longer detected. This policy does not deactivate Rank Math or migrate its data. Do not change ownership or activate output until migration and staging verification are complete.
+
 ## Design boundaries
 
-- `core/` contains platform-neutral contracts and registry logic only. It must not call WordPress functions, depend on WordPress globals, or reference WordPress runtime classes.
-- `adapters/wordpress/` contains all WordPress-specific persistence, database schema, logging, HTTP/REST and lifecycle implementations.
+- `core/` contains platform-neutral contracts, value objects and registry logic only. It must not call WordPress functions, depend on WordPress globals, or reference WordPress runtime classes.
+- `adapters/wordpress/` contains all WordPress-specific persistence, database schema, logging, HTTP/REST, lifecycle and output-policy implementations.
 - The root plugin file is the WordPress entry point and composition root; it loads core contracts and the WordPress adapter.
 - Feature modules depend on core contracts, not WordPress implementation classes.
-- Engine data uses its own `ve_seo_*` tables and version option.
+- Engine data uses its own `ve_seo_*` tables and version option. Entity metadata is currently namespaced in the settings table; it does not create a third table.
 - Existing site plugin files and behavior remain untouched.
 - No SEO output is enabled by this foundation release.
 
@@ -39,7 +48,7 @@ Not yet included:
 1. Install/activate this plugin only on the staging site, after staging deployment and rollback procedures are verified and approved.
 2. Confirm activation creates `{prefix}ve_seo_settings` and `{prefix}ve_seo_logs`.
 3. As an administrator, request `/wp-json/ve-seo/v1/health`.
-4. Confirm the response reports status `ok`, version `0.1.0`, and an empty module list.
+4. Confirm the response reports status `ok`, version `0.1.0`, and the current module list.
 5. As a logged-out or non-administrator user, confirm the endpoint returns an authorization error.
 6. Confirm existing frontend, search, cart, products and page rendering are unchanged.
 
@@ -48,19 +57,21 @@ Do not install on production without explicit deployment approval.
 ## Database schema
 
 ### `{prefix}ve_seo_settings`
-Stores engine-owned configuration as key/value records. Values are not autoloaded through WordPress options.
+Stores engine-owned configuration and entity metadata as namespaced key/value records. Values are not autoloaded through WordPress options.
 
 ### `{prefix}ve_seo_logs`
 Stores severity, event identifier, JSON context and UTC timestamp. Never place credentials, access tokens, personal customer data or full request payloads in log context.
 
+The installer advances the stored schema version only after it confirms that both required tables exist.
+
 ## Automated checks
 
-The repository workflow runs PHP syntax validation, isolated core/adapter contract tests, a portable-core dependency boundary test, and a plugin bootstrap smoke test. These checks do not replace integration testing against a real WordPress staging installation.
+The repository workflow runs PHP syntax validation, isolated core and adapter tests, metadata normalization and ownership-policy tests, database installation/upgrade tests, a portable-core dependency boundary test, and a plugin bootstrap smoke test. These checks do not replace integration testing against a real WordPress staging installation.
 
 ## Extension contract
 
-Modules implement `VE_SEO_Engine_Module_Interface` and register through the `ve_seo_engine_register_modules` action. Module IDs must be stable and unique.
+Portable modules implement `VE_SEO_Core_Module_Interface`. WordPress adapter modules may implement `VE_SEO_Engine_Module_Interface`, which extends the portable contract. Modules register through the `ve_seo_engine_register_modules` action. Module IDs must be stable and unique.
 
 ## Versioning
 
-Database schema changes must increment `VE_SEO_Engine_Database::DB_VERSION` and remain safe to apply repeatedly through `dbDelta()`.
+Database schema changes must increment `VE_SEO_Engine_Database::DB_VERSION` and remain safe to apply repeatedly through `dbDelta()`. The installer must verify required tables before recording the new schema version.
