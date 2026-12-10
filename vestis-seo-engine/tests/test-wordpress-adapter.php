@@ -8,7 +8,7 @@ define( 'WP_REST_Server_READABLE', 'GET' );
 class WP_REST_Server { const READABLE = 'GET'; }
 class WP_Error { private $code; public function __construct( $code, $message = '', $data = array() ) { $this->code = $code; } public function get_error_code() { return $this->code; } }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
-class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { return $this->params; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
+class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { $body = $this->params; unset( $body['id'], $body['search'] ); return $body; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
 class WP_Query { public $posts = array(); public function __construct( $args ) { $this->posts = array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); } }
 $GLOBALS['ve_wp_hooks'] = array();
 $GLOBALS['ve_wp_routes'] = array();
