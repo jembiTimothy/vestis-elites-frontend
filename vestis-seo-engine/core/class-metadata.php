@@ -52,6 +52,19 @@ final class VE_SEO_Core_Metadata {
 		return $this->values + array( '_provided' => $this->provided );
 	}
 
+	/**
+	 * Return a new value with explicitly supplied fields overlaid, preserving provenance.
+	 *
+	 * @param array $overrides Untrusted override fields.
+	 * @return self
+	 */
+	public function with_overrides( array $overrides ) {
+		$incoming = self::from_array( $overrides );
+		$values = array_replace_recursive( $this->values, $incoming->values );
+		$provided = array_values( array_unique( array_merge( $this->provided, $incoming->provided ) ) );
+		return new self( $values, $provided );
+	}
+
 	/** Whether an input field or nested field was explicitly supplied. */
 	public function has( $path ) {
 		return in_array( $path, $this->provided, true );
