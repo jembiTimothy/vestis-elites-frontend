@@ -138,6 +138,20 @@ $settings_saved_data = $metadata_settings_service->get_settings();
 ve_wp_assert( true === $settings_saved && 'Vestis Elites | Premium Menswear' === $settings_saved_data['global_defaults']['title'], 'metadata settings service saves and returns global defaults' );
 ve_wp_assert( '' === $settings_saved_data['global_defaults']['canonical_url'], 'metadata settings service rejects global canonical URL inheritance' );
 ve_wp_assert( '{title} | {site_name}' === $settings_saved_data['templates']['title'], 'metadata settings service saves validated templates' );
+$typed_templates_saved = $metadata_settings_service->update_settings( array( 'templates' => array(
+	'page' => array( 'title' => 'Page {title}', 'description' => 'Page {excerpt}' ),
+	'post' => array( 'title' => 'Post {title}' ),
+	'product' => array( 'title' => 'Product {product_name}', 'description' => 'SKU {sku}' ),
+	'title' => 'Generic {title}',
+) ) );
+$typed_templates = $metadata_settings_service->get_settings()['templates'];
+ve_wp_assert( true === $typed_templates_saved && 'Page {title}' === $typed_templates['page']['title'] && 'Product {product_name}' === $typed_templates['product']['title'], 'metadata settings service stores separate page, post and product templates alongside legacy generic templates' );
+$invalid_type_template = $metadata_settings_service->update_settings( array( 'templates' => array( 'attachment' => array( 'title' => 'Unsupported' ) ) ) );
+ve_wp_assert( $invalid_type_template instanceof WP_Error && 've_seo_unknown_template' === $invalid_type_template->get_error_code(), 'metadata settings service rejects unsupported content-type template keys' );
+$invalid_type_shape = $metadata_settings_service->update_settings( array( 'templates' => array( 'page' => 'not-an-object' ) ) );
+ve_wp_assert( $invalid_type_shape instanceof WP_Error && 've_seo_invalid_template_type' === $invalid_type_shape->get_error_code(), 'metadata settings service rejects malformed content-type template groups' );
+$invalid_typed_token = $metadata_settings_service->update_settings( array( 'templates' => array( 'product' => array( 'description' => '{unsafe}' ) ) ) );
+ve_wp_assert( $invalid_typed_token instanceof WP_Error && 've_seo_unknown_template_token' === $invalid_typed_token->get_error_code(), 'metadata settings service validates tokens inside type-specific templates' );
 $invalid_combined_save = $metadata_settings_service->update_settings( array(
 	'global_defaults' => array( 'title' => 'This must not be saved' ),
 	'templates' => array( 'title' => '{unsupported}' ),
