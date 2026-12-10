@@ -19,8 +19,8 @@ final class VE_SEO_Core_Metadata_Template_Renderer {
 		$rendered = strtr( $template, $allowed );
 		$rendered = preg_replace( '/\{[a-zA-Z0-9_-]+\}/', '', $rendered );
 		$rendered = preg_replace( '/\s+/', ' ', $rendered );
-		$rendered = preg_replace( '/\s+([|–—,:])/', '$1', $rendered );
-		$rendered = preg_replace( '/([|–—,:])\s*([|–—,:])/', '$1', $rendered );
-		return trim( $rendered, " \t\n\r\0\x0B|–—,:-" );
+		$rendered = preg_replace( '/([|–—,:-])\s*([|–—,:-])+/', '$1', $rendered );
+		$rendered = preg_replace( '/^\s*[|–—,:-]\s*|\s*[|–—,:-]\s*$/u', '', $rendered );
+		return trim( preg_replace( '/\s+/', ' ', $rendered ) );
 	}
 }
