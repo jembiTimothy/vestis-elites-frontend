@@ -337,5 +337,78 @@
 		});
 	}
 
+
+	// Schema settings are deliberately separate from metadata ownership.
+	var schemaForm = document.getElementById('ve-seo-schema-settings');
+	if (schemaForm) {
+		var schemaStatus = document.getElementById('ve-seo-schema-status');
+		var schemaEnabled = document.getElementById('ve-seo-schema-enabled');
+		var schemaName = document.getElementById('ve-seo-schema-organization-name');
+		var schemaUrl = document.getElementById('ve-seo-schema-organization-url');
+		var schemaLogo = document.getElementById('ve-seo-schema-logo-url');
+		var schemaSameAs = document.getElementById('ve-seo-schema-same-as');
+		var schemaPolicy = document.getElementById('ve-seo-schema-policy');
+		function schemaMessage(message, error) {
+			schemaStatus.textContent = message;
+			schemaStatus.setAttribute('aria-invalid', error ? 'true' : 'false');
+		}
+		function renderSchemaSettings(data) {
+			var settings = data.settings || {};
+			var policy = data.output_policy || {};
+			schemaEnabled.checked = settings.enabled === true;
+			schemaName.value = settings.organization_name || '';
+			schemaUrl.value = settings.organization_url || '';
+			schemaLogo.value = settings.logo_url || '';
+			schemaSameAs.value = Array.isArray(settings.same_as) ? settings.same_as.join('\\n') : '';
+			schemaPolicy.textContent = (policy.reason || 'Output policy unavailable') +
+				' Configured owner: ' + (policy.configured_owner || 'unknown') +
+				'. Rank Math detected: ' + (policy.rank_math_detected ? 'yes' : 'no') +
+				'. Effective output: ' + (settings.enabled === true && policy.output_enabled === true ? 'enabled' : 'blocked/off') + '.';
+		}
+		function loadSchemaSettings() {
+			request(VESEOAdmin.schemaSettingsUrl, 'GET').then(renderSchemaSettings).then(function () {
+				schemaMessage('Schema settings loaded. Front-end output remains subject to the ownership policy.', false);
+			}).catch(function (error) {
+				schemaMessage(error.message || 'Could not load schema settings.', true);
+			});
+		}
+		schemaForm.addEventListener('submit', function (event) {
+			event.preventDefault();
+			var submit = schemaForm.querySelector('[type="submit"]');
+			submit.disabled = true;
+			schemaMessage('Saving schema settings…', false);
+			var profiles = schemaSameAs.value.split(/\\r?\\n/).map(function (value) { return value.trim(); }).filter(Boolean);
+			request(VESEOAdmin.schemaSettingsUrl, 'POST', {
+				enabled: schemaEnabled.checked,
+				organization_name: schemaName.value,
+				organization_url: schemaUrl.value,
+				logo_url: schemaLogo.value,
+				same_as: profiles
+			}).then(function (data) {
+				renderSchemaSettings(data);
+				schemaMessage('Schema settings saved. Output is not enabled unless ownership checks also pass.', false);
+			}).catch(function (error) {
+				schemaMessage(error.message || 'Could not save schema settings.', true);
+			}).finally(function () { submit.disabled = false; });
+		});
+		var schemaPreviewButton = document.getElementById('ve-seo-schema-preview-button');
+		schemaPreviewButton.addEventListener('click', function () {
+			var id = document.getElementById('ve-seo-schema-preview-id').value;
+			var result = document.getElementById('ve-seo-schema-preview-result');
+			if (!/^[1-9][0-9]*$/.test(id)) {
+				result.textContent = 'Enter a valid published content ID.';
+				return;
+			}
+			schemaPreviewButton.disabled = true;
+			result.textContent = 'Building read-only preview…';
+			request(VESEOAdmin.schemaPreviewUrl + encodeURIComponent(id), 'GET').then(function (data) {
+				result.textContent = JSON.stringify(data, null, 2);
+			}).catch(function (error) {
+				result.textContent = error.message || 'Schema preview unavailable.';
+			}).finally(function () { schemaPreviewButton.disabled = false; });
+		});
+		loadSchemaSettings();
+	}
+
 	loadGlobalSettings();
 }());
