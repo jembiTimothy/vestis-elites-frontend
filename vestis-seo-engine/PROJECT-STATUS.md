@@ -1,0 +1,77 @@
+# Vestis Elites Independent SEO Engine — Project Register
+
+**Project owner:** Timothy Jembi  
+**Repository:** jembiTimothy/vestis-elites-frontend  
+**Development branch:** feature/independent-seo-engine-core  
+**Production deployment:** Not authorized
+
+## Status definitions
+- **Complete:** Scope delivered and acceptance evidence recorded.
+- **Active:** A named implementation task is currently being developed.
+- **Verification:** Implementation exists; acceptance checks or integration evidence remain outstanding.
+- **Pending:** Dependencies or preceding phases have not cleared the entry gate.
+- **Continuous control:** A quality responsibility applied to every relevant change; not a competing feature-development phase.
+- **Blocked:** Progress depends on a documented external decision or dependency.
+
+## Phase register
+
+| Phase | Workstream | Status | Entry/dependency | Exit / acceptance gate |
+|---|---|---|---|---|
+| 1 | Existing website and SEO audit | Complete | Initial site and technical review | Audit findings and constraints recorded |
+| 2 | Independent engine architecture | Complete | Phase 1 findings | Portable architecture and separation from existing frontend plugin documented |
+| 3 | Core engine and service separation | Complete | Phase 2 architecture | Core contracts, module lifecycle, metadata model/resolution and isolated tests pass |
+| 4 | WordPress adapter integration | Active — supporting | Phases 2–3 | Bootstrap, persistence, REST permissions, lifecycle and WordPress integration tests pass; staging compatibility verified before rollout |
+| 5 | Metadata management | Verification | Phase 4 adapter foundation | Settings, templates, entity overrides, canonical/robots/social metadata, quality analysis and duplicate audit pass regression and permission tests; behavior documented |
+| 6 | Schema management | Active — primary | Phases 2–4 | Schema settings default off; organization identity validated; Article/Page/Product graphs tested; taxonomy-aware breadcrumbs; preview endpoint and dashboard; duplicate/conflict diagnostics; output requires explicit ownership and opt-in; rich-result validation procedure documented |
+| 7 | Sitemap, robots and indexing | Pending | Phase 4 and metadata/schema ownership model | Valid sitemap/index rules, safe robots behavior, exclusions and bounded generation tests |
+| 8 | Redirects and crawl management | Pending | Phase 4 routing and persistence foundation | Validated redirect rules, loop/chain detection, safe status handling, permissions and bounded lookup tests |
+| 9 | SEO audits and reporting | Verification | Metadata and content context services | Audit coverage, bounded workload, accurate findings, permission protection and repeatable reports verified |
+| 10 | Dashboard and analytics | Pending | Stable APIs from Phases 5–9 | Dashboard reflects verified engine data, has clear status/error states and does not imply unimplemented capabilities |
+| 11 | Security, performance and full testing | Continuous control | Applies from Phase 1 through rollout | Automated tests, permission/validation review, resource budgets, compatibility checks and staging regression evidence recorded |
+| 12 | Staging verification and controlled rollout | Pending | Phases 4–11 accepted | Backup/rollback plan, staging acceptance, conflict checks, measured resource behavior and explicit owner approval before production changes |
+
+## Active work limits
+1. Phase 6 is the sole primary feature-development phase.
+2. Phase 4 may receive only supporting integration changes required by Phase 6 or a verified defect.
+3. Phase 5 and Phase 9 are in verification status; they must not receive new scope until their current acceptance checks are completed or a defect is recorded.
+4. Phase 11 runs as a continuous quality control, not as an independent feature stream.
+5. Phase 7, 8 and 10 remain pending until their dependencies are accepted.
+6. No production deployment, merge to the default branch, Rank Math deactivation, or front-end output takeover is permitted without explicit approval.
+
+## Current verified implementation snapshot
+The development branch currently contains:
+- Portable metadata model, resolver, template renderer and quality analyzer.
+- WordPress settings/persistence, metadata service, admin UI and administrator-protected REST endpoints.
+- Bounded read-only duplicate metadata audit.
+- Portable schema document model with allow-listed types, bounded graph/depth and script-context-safe JSON serialization.
+- WordPress schema graph builder for published pages, posts and WooCommerce products.
+- Fail-closed schema output adapter using the shared ownership/Rank Math conflict policy; output remains disabled by default.
+- Automated CI coverage for core, adapter, database and schema behavior, as reported by the latest verified run in the project log.
+
+This snapshot is not equivalent to a staging installation or production deployment.
+
+## Immediate task queue
+### Primary — Phase 6: Schema management
+1. Inspect settings storage and validation contracts before extending them.
+2. Add schema settings with schema_enabled defaulting to false and validated organization identity fields.
+3. Add an administrator-only, read-only schema preview endpoint.
+4. Add dashboard controls and explicit output/conflict status.
+5. Add duplicate @id validation and schema conflict diagnostics.
+6. Replace placeholder breadcrumbs with content-type-aware page hierarchy and taxonomy trails.
+7. Independently test WebPage, Article and Product graphs.
+8. Document rich-result validation and staging acceptance procedure.
+
+### Supporting — Phase 4
+- Change bootstrap/REST/admin integration only where required for the Phase 6 deliverables.
+- Preserve backwards compatibility and fail-closed behavior.
+
+### Verification — Phases 5 and 9
+- Run existing automated regression tests and inspect the relevant implementation and permission paths.
+- Record gaps as discrete defects; do not silently expand scope.
+
+## Change and release controls
+- All work stays on feature/independent-seo-engine-core.
+- Every change must pass PHP syntax checks, JavaScript syntax checks where applicable, isolated core/adapter tests and database tests.
+- Review CI logs and commit contents before reporting completion.
+- Record commit SHA and workflow run for material milestones.
+- No merge, production deployment, Rank Math deactivation or output ownership change without explicit approval.
