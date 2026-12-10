@@ -42,6 +42,7 @@ require_once __DIR__ . '/../adapters/wordpress/includes/class-module-registry.ph
 require_once __DIR__ . '/../adapters/wordpress/services/class-settings-repository.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-settings-store.php';
 require_once __DIR__ . '/../adapters/wordpress/services/class-logger.php';
+require_once __DIR__ . '/../adapters/wordpress/services/class-metadata-repository.php';
 
 final class VE_SEO_Test_Module implements VE_SEO_Core_Module_Interface {
 	private $id;
@@ -111,6 +112,25 @@ ve_assert( false === $normalized_metadata['robots']['index'] && true === $normal
 ve_assert( ! array_key_exists( 'unknown_field', $normalized_metadata ), 'metadata discards unsupported fields' );
 ve_assert( 'https://example.com/social.jpg' === $normalized_metadata['open_graph']['image'], 'metadata accepts valid social image URLs' );
 ve_assert( 'summary_large_image' === $normalized_metadata['twitter']['card'], 'metadata normalizes unsupported Twitter card values to a safe default' );
+
+
+final class VE_SEO_Test_Settings_Store implements VE_SEO_Core_Settings_Store_Interface {
+	public $values = array();
+	public function get( $key, $default = null ) { return $this->values[ $key ] ?? $default; }
+	public function set( $key, $value ) { $this->values[ $key ] = $value; return true; }
+	public function delete( $key ) { unset( $this->values[ $key ] ); return true; }
+}
+$metadata_store = new VE_SEO_Test_Settings_Store();
+$metadata_repository = new VE_SEO_WordPress_Metadata_Repository( $metadata_store );
+$metadata_record = VE_SEO_Core_Metadata::from_array( array( 'title' => 'Product page', 'description' => 'Tailored clothing' ) );
+ve_assert( true === $metadata_repository->save( 'product', 49, $metadata_record ), 'WordPress metadata adapter saves entity metadata through the settings contract' );
+$loaded_metadata = $metadata_repository->get( 'product', 49 );
+ve_assert( $loaded_metadata instanceof VE_SEO_Core_Metadata && 'Product page' === $loaded_metadata->get( 'title' ), 'WordPress metadata adapter restores the portable metadata value object' );
+ve_assert( null === $metadata_repository->get( 'page', 49 ), 'WordPress metadata adapter isolates metadata by entity type' );
+ve_assert( true === $metadata_repository->delete( 'product', 49 ) && null === $metadata_repository->get( 'product', 49 ), 'WordPress metadata adapter deletes one entity record' );
+$invalid_entity_rejected = false;
+try { $metadata_repository->get( 'product', 0 ); } catch ( InvalidArgumentException $exception ) { $invalid_entity_rejected = true; }
+ve_assert( true === $invalid_entity_rejected, 'WordPress metadata adapter rejects invalid entity identifiers' );
 
 // Guard the architecture: portable core source must not depend on WordPress APIs.
 $core_files = array_merge( glob( __DIR__ . '/../core/*.php' ), glob( __DIR__ . '/../core/contracts/*.php' ) );
