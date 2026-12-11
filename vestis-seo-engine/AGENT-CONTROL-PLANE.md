@@ -1,12 +1,27 @@
 # Provider-Neutral SEO Agent Control Plane
 
-**Status:** Architecture approved for implementation planning; not yet an operational authorization service.  
+**Status:** Owner-approved security architecture; implementation is in progress and is not yet an operational authorization service.  
 **Scope:** The independent SEO engine, its WordPress adapter, and future CMS adapters.  
 **Compatibility:** Any AI agent or automation client that can use the documented REST API and supported authorization flow. WordPress and ChatGPT are clients/adapters, not architectural dependencies.
 
 ## Objective
 
-Allow the site owner to authorize multiple independent AI agents to inspect and operate SEO capabilities, with separately assignable permissions, expiry, revocation, auditability and bounded execution. No agent receives blanket administrator access by default.
+Allow the site owner to authorize AI agents to inspect and operate SEO and approved content capabilities, with independently assignable permissions, expiry, revocation, auditability and bounded execution. No agent receives blanket administrator access by default.
+
+## Owner authorization policy — ChatGPT first
+
+The project owner has explicitly designated ChatGPT as the first-party AI operator for this engine. This is a product authorization decision and must be reflected in the eventual runtime identity and policy:
+
+- ChatGPT is the initial approved agent/client and should not require the owner to repeat the initial agent-selection decision during normal use.
+- This designation is not a hard-coded authentication bypass. ChatGPT must authenticate through a trusted, supported integration identity and receive a short-lived, audience-bound credential.
+- The initial grant is limited to approved SEO operations and controlled content drafting/editing workflows in the explicitly selected environment.
+- ChatGPT may inspect, audit, prepare change sets, write approved SEO metadata, generate schema configuration proposals, and create/update drafts where the corresponding capabilities are implemented and scoped.
+- Publishing content, enabling public SEO output, changing indexing/robots policy at site-wide level, bulk redirects, plugin changes, production execution, credential/security changes and other high-impact operations require a separate explicit owner approval bound to the exact change set.
+- Production access is not implied by this first-party designation. Production requires a distinct environment audience, separately provisioned grant and explicit owner approval.
+- Every other AI agent is denied by default. Each additional agent requires the owner's explicit authorization of its identity, environment and individual scopes. One agent's authorization never authorizes another.
+- If ChatGPT's trusted identity cannot be cryptographically verified, the request must fail closed. Do not infer identity from a user-agent string, request header, source IP, model name or self-asserted client field.
+
+**Important implementation distinction:** ChatGPT is owner-approved as the first agent by policy; the current repository does not yet have the trusted OAuth identity integration or agent-facing middleware needed to enforce that approval at runtime. No agent token is currently issued or accepted.
 
 ## Security position
 
@@ -43,19 +58,34 @@ Absolute protection against hacking cannot be guaranteed. The engineering object
 - Audit log records actor/client ID, action, target, outcome, timestamp, correlation ID and minimal redacted diff; never record secrets or unnecessary personal data.
 - Include a kill switch to disable all agent writes while retaining owner access and read-only diagnostics.
 
-## Initial scope model
+## Capability and scope model
 
-Example scopes (final names must be versioned and documented):
+Scopes are versioned capabilities, not WordPress roles. They must be enforced per route and per target object. The following are the initial proposed scopes; implementation must use a strict server-side allow-list:
+
 - `seo.read`: read content context, metadata, schema, sitemap and audit reports.
 - `seo.audit`: run bounded read-only audits.
 - `seo.metadata.write`: write approved SEO metadata fields.
 - `seo.schema.write`: manage schema settings/overrides, but not activate public output ownership.
 - `seo.redirects.write`: manage validated redirects.
 - `seo.indexing.write`: manage indexing directives and sitemap controls within policy.
+- `content.pages.read`: read eligible page content and page-builder structure.
+- `content.pages.draft.write`: create or update drafts and revisions through an explicit CMS content adapter; no publish permission is implied.
+- `content.pages.publish.approve`: approve a specific staged content change set for publication; approval must be bound to its exact hash.
 - `seo.publish.approve`: approve a specific staged SEO change set.
 - `seo.production.execute`: separately granted, production-only execution scope requiring explicit owner approval and environment binding.
 
-Scopes are not WordPress roles. The owner can grant different combinations to different agents and revoke them independently.
+The initial ChatGPT grant should include only the scopes required for the approved workflow. Other agents receive no scope until the owner authorizes them. Do not grant `seo.production.execute` by default to any agent, including ChatGPT.
+
+## Content creation and buyer-intent SEO
+
+The engine is not intended to be a keyword-score widget. It must help ensure that new or updated pages and product landing pages are discoverable for relevant commercial searches and useful to people ready to buy.
+
+- Separate SEO policy/analysis from CMS content storage and page-builder rendering. The WordPress content adapter owns WordPress-specific draft/page operations; the portable SEO core owns SEO validation and recommendations.
+- Give ChatGPT a bounded content workflow: inspect products/categories and search intent; propose page structure and copy; create or update a draft; resolve title, description, canonical, robots, internal links and applicable structured data; run technical/content checks; return a change-set diff and preview.
+- Build around buyer intent: product names and attributes, category/collection intent, use cases, fit/material/style attributes, availability/price where applicable, location intent where relevant, and clear conversion paths. Do not manufacture search volume, product attributes, stock, reviews, delivery promises or buyer demand.
+- Avoid thin, duplicate, doorway and keyword-stuffed pages. Every indexable landing page needs distinct search intent, useful original content, accurate product information and a clear user purpose.
+- A page can pass the engine's technical checks without ranking or generating sales. Search visibility, indexing, rankings, qualified visits and conversions must be measured separately.
+- Draft creation and SEO metadata writes may be automated only within ChatGPT's explicitly granted scopes and configured environment. Publishing and high-impact global changes remain approval-gated.
 
 ## Execution safety
 
@@ -68,18 +98,21 @@ Scopes are not WordPress roles. The owner can grant different combinations to di
 
 ## Delivery sequence
 
-1. **Control-plane threat model and contract:** document trust boundaries, scopes, risk classes, OpenAPI schema and provider-neutral capability interfaces.
-2. **Credential integration:** integrate a maintained OAuth 2.0 authorization provider; owner consent, agent registry, token lifecycle, key rotation and revocation.
+1. **Trust model and contract:** document trust boundaries, ChatGPT-first authorization, scopes, risk classes, OpenAPI schema and provider-neutral capability interfaces.
+2. **Credential integration:** integrate a maintained OAuth 2.0 authorization provider; bind ChatGPT to its verified client identity, then support owner-authorized additional agents; implement token lifecycle, key rotation and revocation.
 3. **Authorization middleware:** central scope checks, object/property authorization, environment binding, rate limits and fail-closed defaults.
 4. **Read-only agent API:** health, capability discovery, content inventory, metadata/schema reads and bounded audits.
-5. **Write API:** metadata/schema/redirect/indexing mutations with change sets, idempotency, approvals and read-back verification.
+5. **Controlled write API:** metadata/schema and content-draft mutations with change sets, idempotency, approvals and read-back verification.
 6. **MCP adapter:** optional tools over the same core operations; no duplicated business logic.
 7. **Security verification:** ASVS 5.0.0-based requirements, OWASP API Top 10 threat tests, dependency/SAST/secrets scanning, abuse tests, penetration test and staging acceptance.
 8. **Controlled rollout:** staging first; production remains disabled until separate explicit owner approval.
 
 ## Acceptance gates
 
-- A newly registered agent has no permissions until the owner grants them.
+- ChatGPT is recognized only through a verified trusted integration identity, not a self-asserted label.
+- ChatGPT's approved scopes and environment are explicit, bounded and revocable.
+- Every other agent is denied until the owner authorizes its identity, scopes and environment.
+- A newly registered additional agent has no permissions until the owner grants them.
 - Agent A cannot use Agent B's credentials, scopes, resources or revocation controls.
 - Read-only agents cannot mutate any resource.
 - Expired, revoked, malformed, wrong-audience, wrong-issuer and tampered tokens are rejected.
