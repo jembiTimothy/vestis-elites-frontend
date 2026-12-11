@@ -53,11 +53,9 @@ This snapshot is not equivalent to a staging installation or production deployme
 ## Immediate task queue
 ### Primary — Phase 6: Schema management
 1. Expand independent WebPage, Article and Product graph tests, including non-published and missing-entity behavior.
-2. Add actionable schema validation diagnostics to the preview response.
-3. Document rich-result validation and staging acceptance procedure.
-4. Verify the schema dashboard and breadcrumbs in a real WordPress staging installation before considering Phase 6 accepted.
+2. Verify the schema dashboard, REST endpoints and breadcrumbs in a real WordPress staging installation before considering Phase 6 accepted.
 
-Completed in the current development cycle: schema settings default off; organization identity validation; administrator-only settings and preview REST endpoints; dashboard controls for schema opt-in, organization identity, social profiles and read-only preview; visible output-policy/Rank Math conflict status; preview non-mutation test; duplicate top-level `@id` validation and regression coverage; hierarchical page breadcrumbs and post/product taxonomy trails.
+Completed in the current development cycle: schema settings default off; organization identity validation; administrator-only settings and preview REST endpoints; dashboard controls for schema opt-in, organization identity, social profiles and read-only preview; visible output-policy/Rank Math conflict status; preview non-mutation test; duplicate top-level `@id` validation and regression coverage; hierarchical page breadcrumbs and post/product taxonomy trails; actionable schema diagnostics distinguishing structural validity from completeness warnings; page, article and product graph regression tests including missing and unpublished entity rejection; documented rich-result validation and staging acceptance procedure.
 
 ### Supporting — Phase 4
 - Change bootstrap/REST/admin integration only where required for the Phase 6 deliverables.
@@ -77,5 +75,7 @@ Completed in the current development cycle: schema settings default off; organiz
 - `1a9f486220ac2a90f4327d1884dc362d3d2e02a1` — schema preview test now injects an in-memory settings store; workflow run `48516054798` passed.
 - `d46f7ea9fa8c73e865b467759c3cd1ea5b180094` — duplicate top-level schema identity validation and regression tests; workflow run `48516224571` passed.
 - `fe63334760535aaf66142bfc17ddec12ca40f607` — schema dashboard controls, hierarchical breadcrumbs and defensive taxonomy API guards; workflow run `48517272982` passed.
+- `683e8fb5594b78db3b245b6650fdfd88bb3907e6` — actionable schema quality diagnostics and expanded page/article/product plus unpublished/missing-entity regression coverage; workflow run `48790959233` passed.
+- `31ce1642eb68ae1c674570cdc9d146751464c79e` — schema preview and real-site rich-result validation/staging acceptance procedure documented.
 - Latest CI confirms PHP syntax, metadata administration JavaScript syntax, isolated core/adapter tests and database tests pass. No staging or production deployment has occurred.
 - No merge, production deployment, Rank Math deactivation or output ownership change without explicit approval.
