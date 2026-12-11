@@ -82,6 +82,9 @@ Sources: connected WordPress site inventory, live plugin inventory, WordPress si
 - **URL configuration discrepancy:** the latest settings response reports both `home` and `siteurl` as `http://vestiselites.com.ng`, while the public site is reachable over HTTPS. An earlier inventory recorded `siteurl` as HTTPS. Treat this as an unresolved configuration discrepancy; inspect effective redirects, canonical tags and rendered URLs before proposing any correction. Do not change either setting as part of this work.
 - Site title setting is `VE`; the public homepage title previously observed as `Home - VE`. This remains an SEO review item, not an approved change.
 - Latest settings response reports SEO tools available and enabled, but the homepage meta description setting is empty. Rank Math is active, so inspect actual rendered metadata before deciding how to correct it.
+- Read-only page retrieval for homepage ID 2305 confirms published page title `Home`, slug `home`, and permalink `https://vestiselites.com.ng/`. The REST response's exposed `meta` fields were Astra/Jetpack layout fields; Rank Math metadata fields were not exposed in that response. This does not prove Rank Math emits no metadata.
+- The Jetpack connection diagnostic reports a connected, active, healthy self-hosted site with no Jetpack connection errors. This confirms the connector relationship, not PHP/database/hosting health.
+- A public crawl of the homepage shows a broad brand proposition and a product grid with product names, descriptions and naira prices, plus Atelier, Journal and Private Consultation paths. The current page content needs a separate search-intent and commercial SEO audit; no page edits are authorized by this observation.
 
 ### Latest live plugin inventory
 
