@@ -5,15 +5,12 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class VE_SEO_Engine_Database {
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/**
 	 * Install or upgrade engine tables.
 	 *
-	 * The schema version is advanced only after both required tables can be
-	 * confirmed through the active database connection.
-	 *
-	 * @return bool Whether the required schema is available.
+	 * @return bool Whether all required tables are available.
 	 */
 	public static function install() {
 		global $wpdb;
@@ -23,6 +20,7 @@ final class VE_SEO_Engine_Database {
 		$charset_collate = $wpdb->get_charset_collate();
 		$settings_table = $wpdb->prefix . 've_seo_settings';
 		$logs_table = $wpdb->prefix . 've_seo_logs';
+		$agents_table = $wpdb->prefix . 've_seo_agents';
 
 		$sql_settings = "CREATE TABLE {$settings_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -44,14 +42,33 @@ final class VE_SEO_Engine_Database {
 			KEY level_created (level, created_at),
 			KEY event (event)
 		) {$charset_collate};";
+		$sql_agents = "CREATE TABLE {$agents_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			agent_id varchar(64) NOT NULL,
+			display_name varchar(120) NOT NULL,
+			provider varchar(80) NOT NULL,
+			issuer varchar(255) NOT NULL,
+			subject varchar(191) NOT NULL,
+			status varchar(20) NOT NULL DEFAULT 'pending',
+			environment varchar(20) NOT NULL,
+			scopes_json text NOT NULL,
+			created_at datetime NOT NULL,
+			updated_at datetime NOT NULL,
+			revoked_at datetime NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY agent_id (agent_id),
+			UNIQUE KEY issuer_subject (issuer, subject),
+			KEY status_environment (status, environment)
+		) {$charset_collate};";
 
 		dbDelta( $sql_settings );
 		dbDelta( $sql_logs );
+		dbDelta( $sql_agents );
 
-		$settings_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $settings_table ) );
-		$logs_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $logs_table ) );
-		if ( $settings_table !== $settings_exists || $logs_table !== $logs_exists ) {
-			return false;
+		$required_tables = array( $settings_table, $logs_table, $agents_table );
+		foreach ( $required_tables as $table ) {
+			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+			if ( $table !== $exists ) { return false; }
 		}
 
 		update_option( 've_seo_engine_db_version', self::DB_VERSION, false );
