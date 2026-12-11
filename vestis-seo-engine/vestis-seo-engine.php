@@ -34,6 +34,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/interface-module.
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-database.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-agent-registry.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-abilities.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-repository.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-logger.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-store.php';

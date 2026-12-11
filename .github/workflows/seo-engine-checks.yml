@@ -5,6 +5,7 @@ on:
     branches:
       - feature/independent-seo-engine-core
       - 'execution/**'
+      - 'feature/**'
   pull_request:
     branches:
       - main
@@ -35,3 +36,4 @@ jobs:
           php vestis-seo-engine/tests/test-database.php
           php vestis-seo-engine/tests/test-agent-access-policy.php
           php vestis-seo-engine/tests/test-agent-registry.php
+          php vestis-seo-engine/tests/test-abilities.php
