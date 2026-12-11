@@ -89,7 +89,8 @@ final class VE_SEO_WordPress_Agent_Registry {
 
 	public function update_status( $agent_id, $status ) {
 		global $wpdb;
-		if ( ! in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ) {
+		if ( 'active' === $status ) { return new WP_Error( 've_seo_agent_auth_not_configured', 'Agent activation is blocked until a trusted credential verifier is configured and tested.', array( 'status' => 409 ) ); }
+		if ( ! in_array( $status, array( 'suspended', 'revoked' ), true ) ) {
 			return new WP_Error( 've_seo_agent_invalid_status', 'Status must be active, suspended or revoked.', array( 'status' => 400 ) );
 		}
 		$current = $this->get( $agent_id );
