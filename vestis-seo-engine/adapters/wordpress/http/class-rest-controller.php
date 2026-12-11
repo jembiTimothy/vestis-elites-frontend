@@ -99,7 +99,9 @@ final class VE_SEO_Engine_REST_Controller {
 		$id = is_object( $request ) && method_exists( $request, 'get_param' ) ? absint( $request->get_param( 'id' ) ) : 0;
 		$document = $this->schema_service->build_for_post( $id );
 		if ( ! $document ) { return new WP_Error( 've_seo_schema_preview_unavailable', 'Schema preview is available only for published pages, posts and products.', array( 'status' => 404 ) ); }
-		return rest_ensure_response( array( 'entity_id' => $id, 'enabled' => $this->schema_settings->get_settings()['enabled'], 'output_policy' => $this->output_policy->get_status(), 'graph' => $document->to_array(), 'diagnostics' => array( 'valid' => true, 'warnings' => array( 'Preview only: this response does not enable or emit front-end schema.' ) ) ) );
+		$diagnostics = $this->schema_service->get_diagnostics( $document );
+		$diagnostics['warnings'][] = array( 'code' => 'preview_only', 'message' => 'This response is a preview and does not enable or emit front-end schema.', 'recommendation' => 'Use the output policy status and explicit schema opt-in controls before considering front-end output.' );
+		return rest_ensure_response( array( 'entity_id' => $id, 'enabled' => $this->schema_settings->get_settings()['enabled'], 'output_policy' => $this->output_policy->get_status(), 'graph' => $document->to_array(), 'diagnostics' => $diagnostics ) );
 	}
 
 	public function run_metadata_audit() {
