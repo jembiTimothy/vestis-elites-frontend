@@ -149,6 +149,6 @@ Each capability must be bounded for shared hosting, tested, permission-gated and
 1. Obtain the missing production infrastructure and backup facts through a supported read-only hosting diagnostic.
 2. Inspect rendered live HTML for actual Rank Math metadata/schema/sitemap/canonical ownership.
 3. Complete Phase 6 staging acceptance and close Phase 5/9 verification.
-4. Select a maintained OAuth provider based on deployment compatibility, security controls, operational cost and revocation support.
+4. **Preferred provider candidate: WorkOS AuthKit / Connect.** Its current official documentation describes managed OAuth for MCP clients including ChatGPT, third-party Agent Registration (GA), separate staging/production environments, and M2M applications. AuthKit advertises the first 1 million MAUs free; production activation requires billing details. WorkOS Agent Auth is separately feature-gated, so do not make implementation depend on it. Use standard MCP OAuth / Agent Registration capabilities unless WorkOS confirms Agent Auth is enabled. Confirm account terms, production billing requirements, token claims, audience/resource indicators, revocation semantics and exact ChatGPT connector compatibility before locking the provider. Keep the engine's credential-verifier contract provider-neutral.
 5. Implement the verified ChatGPT identity and staging-only authorization path.
 6. Implement the draft-only WordPress content adapter and SEO change-set workflow.
