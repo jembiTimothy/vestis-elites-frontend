@@ -3,7 +3,12 @@
 **Project owner:** Timothy Jembi  
 **Repository:** jembiTimothy/vestis-elites-frontend  
 **Development branch:** feature/independent-seo-engine-core  
+**Primary target:** Production website (live)
+**Validation environment:** Staging
 **Production deployment:** Not authorized
+
+## Environment priority
+Production is the primary business environment and final deployment target. Staging is used to validate changes safely; staging acceptance alone never authorizes production deployment. All remaining work must preserve production compatibility, resource limits, existing SEO ownership and customer-facing behavior. The mandatory environment separation and release gates are defined in `PRODUCTION-FIRST-RELEASE-CONTRACT.md`.
 
 ## Status definitions
 - **Complete:** Scope delivered and acceptance evidence recorded.
@@ -28,7 +33,7 @@
 | 9 | SEO audits and reporting | Verification | Metadata and content context services | Audit coverage, bounded workload, accurate findings, permission protection and repeatable reports verified |
 | 10 | Dashboard and analytics | Pending | Stable APIs from Phases 5–9 | Dashboard reflects verified engine data, has clear status/error states and does not imply unimplemented capabilities |
 | 11 | Security, performance and full testing | Continuous control | Applies from Phase 1 through rollout | Automated tests, permission/validation review, resource budgets, compatibility checks and staging regression evidence recorded |
-| 12 | Staging verification and controlled rollout | Pending | Phases 4–11 accepted | Backup/rollback plan, staging acceptance, conflict checks, measured resource behavior and explicit owner approval before production changes |
+| 12 | Staging verification and controlled production rollout | Pending | Phases 4–11 accepted | Exact candidate validated on staging; production baseline, backup/rollback plan, compatibility and resource checks, conflict checks, and explicit owner approval before production changes |
 
 ## New strategic workstream — provider-neutral agent control plane
 
@@ -107,3 +112,8 @@ Completed in the current development cycle: schema settings default off; organiz
 - No OAuth provider has been selected or connected. No AI agent can authenticate to this registry yet; agent registration starts pending and activation is blocked. No agent tokens or secrets are stored.
 
 - `650ad07db375cb70aaad792d04f85cb960d5953c`, `466e46d565569055803c1777d4721ea9fef64bd5` and `be8562704f5be52fca127233a7033a762c426ae6` — moved the agent registry schema to version 3 and replaced the wide composite issuer/subject index with fixed-width SHA-256 identity keys to improve compatibility with older MySQL index limits. Workflow run `48851732384` passed on the latest implementation commit.
+
+
+### Production-first governance update
+- `b84ede1e4df2d29e4fdfe06ee22b18fa6fa4f529` — added `PRODUCTION-FIRST-RELEASE-CONTRACT.md`. Production is explicitly the primary target; staging is only the validation environment. It defines environment isolation, production baseline, compatibility/resource checks, backup and rollback, separate agent credentials and grants, owner approval, controlled rollout and post-release acceptance.
+- This is a governance and engineering constraint, not a deployment. No production changes have been made or authorized.
