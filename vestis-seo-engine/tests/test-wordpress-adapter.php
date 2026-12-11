@@ -35,7 +35,7 @@ function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post( $post_id ) { $types = array( 42 => 'product', 43 => 'product', 44 => 'page', 46 => 'post' ); if ( 45 === (int) $post_id ) { return (object) array( 'ID' => 45, 'post_type' => 'post', 'post_content' => 'Draft content.', 'post_status' => 'draft' ); } return isset( $types[ (int) $post_id ] ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => $types[ (int) $post_id ], 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
+function get_post( $post_id ) { $types = array( 42 => 'product', 43 => 'product', 44 => 'page', 46 => 'post', 47 => 'product' ); if ( 45 === (int) $post_id ) { return (object) array( 'ID' => 45, 'post_type' => 'post', 'post_content' => 'Draft content.', 'post_status' => 'draft' ); } return isset( $types[ (int) $post_id ] ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => $types[ (int) $post_id ], 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
 function get_the_title( $post ) { return 'Linen Two-Piece'; }
 function get_the_excerpt( $post ) { return ''; }
 function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
@@ -252,7 +252,7 @@ ve_wp_assert( false === call_user_func( $GLOBALS['ve_wp_routes'][ $audit_route_k
 $GLOBALS['ve_wp_can_manage'] = true;
 $GLOBALS['ve_wp_query_posts'] = array(
 	(object) array( 'ID' => 43, 'post_type' => 'product' ),
-	(object) array( 'ID' => 44, 'post_type' => 'page' ),
+	(object) array( 'ID' => 47, 'post_type' => 'product' ),
 );
 $audit_report = call_user_func( $GLOBALS['ve_wp_routes'][ $audit_route_key ]['callback'] );
 ve_wp_assert( 2 === $audit_report['scanned'], 'site-wide metadata audit scans published entities in bounded query batches' );
