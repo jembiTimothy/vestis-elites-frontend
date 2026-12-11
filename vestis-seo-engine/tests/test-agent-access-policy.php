@@ -18,6 +18,11 @@ $valid = array(
 	'environment' => 'staging',
 );
 ve_agent_assert( $policy->allows( $valid, 'seo.read', 'staging' ), 'active agent receives an explicitly granted read scope' );
+$content_principal = $valid;
+$content_principal['scopes'] = array( 'content.pages.read', 'content.pages.draft.write' );
+ve_agent_assert( $policy->allows( $content_principal, 'content.pages.read', 'staging' ), 'content read scope is accepted only when explicitly granted' );
+ve_agent_assert( $policy->allows( $content_principal, 'content.pages.draft.write', 'staging' ), 'draft-write scope is accepted only when explicitly granted' );
+ve_agent_assert( ! $policy->allows( $content_principal, 'content.pages.publish.approve', 'staging' ), 'draft-write scope does not imply publish approval' );
 ve_agent_assert( ! $policy->allows( $valid, 'seo.metadata.write', 'staging' ), 'read-only agent cannot write metadata' );
 ve_agent_assert( ! $policy->allows( $valid, 'seo.read', 'production' ), 'staging permission cannot be reused against production' );
 ve_agent_assert( ! $policy->allows( $valid, 'SEO.read', 'staging' ), 'scope matching is case-sensitive' );

@@ -16,6 +16,8 @@ Staging is a controlled validation environment. It is not the final acceptance t
 - Never assume staging configuration, database state, plugin versions, PHP version, traffic, cache behavior, URLs, credentials or hosting capacity match production.
 - Never copy staging secrets, tokens, credentials, database records or environment-specific URLs into production.
 - Use separate environment identities, credentials, grants and OAuth audiences. A staging credential must never authorize production.
+- ChatGPT is the owner-approved first-party AI operator by policy, but its runtime identity must be cryptographically verified and its environment grant must be explicit. This is not a hard-coded authentication bypass.
+- Other AI agents require the owner's separate explicit authorization of identity, environment and scopes.
 - Production agent registration, permissions and activation require separate explicit owner authorization.
 - Every environment-sensitive setting must fail closed when its environment cannot be identified.
 - Do not run destructive migrations, bulk changes, indexing changes, redirect changes, metadata ownership changes or front-end output changes on production without a separately approved release plan.
@@ -65,33 +67,41 @@ A production release is blocked until all gates are evidenced:
 
 This contract is mandatory for all remaining phases and supersedes any interpretation that staging completion alone authorizes production deployment.
 
+## 7. Live-site baseline — read-only snapshots (11 December 2026)
 
-## 7. Initial live-site baseline — read-only snapshot (11 December 2026)
-
-Source: connected WordPress site inventory, site settings and plugin inventory for production site ID `259564479`, plus a public read of `https://vestiselites.com.ng/`. This is a snapshot, not a full infrastructure audit.
+Sources: connected WordPress site inventory, live plugin inventory, WordPress site settings, and public homepage inspection for production site ID `259564479`. These are read-only snapshots, not a full infrastructure or security audit.
 
 ### Site identity and current operating state
-- Production domain: `vestiselites.com.ng`; public HTTPS homepage responds and is crawl-readable.
+
+- Production domain: `vestiselites.com.ng`; public HTTPS homepage is reachable and crawl-readable.
 - WordPress-connected platform: Jetpack.
-- WordPress site inventory reports active/launched and health status `healthy`, with no health issues reported by that inventory.
-- Reported inventory: 17 posts, 31 pages, 326 media items, 20 active plugins out of 21 installed.
-- Theme reported: `astra-child`.
-- Site settings: homepage is static page ID 2305; posts page ID 330; permalink structure `/%postname%/`.
-- WordPress settings returned `home=http://vestiselites.com.ng` and `siteurl=https://vestiselites.com.ng`, while the public site is reachable over HTTPS. Confirm intended canonical HTTPS behavior during the production SEO baseline; do not change either setting as part of this work.
-- Site title setting is `VE`; homepage public title currently appears as `Home - VE`. This is a verified SEO review item, not an approved change.
-- Homepage meta description field is empty in the site settings response. Rank Math is active, so the actual rendered metadata must be inspected before any recommendation is applied.
+- Earlier site inventory reported active/launched and health status `healthy`, with no health issues reported by that inventory.
+- Earlier content inventory reported 17 posts, 31 pages and 326 media items; these counts were not refreshed in the latest inspection.
+- Theme reported in the earlier inventory: `astra-child`; not reverified in this latest inspection.
+- Latest settings response confirms homepage is a static page (ID 2305), posts page ID 330, and permalink structure `/%postname%/`.
+- **URL configuration discrepancy:** the latest settings response reports both `home` and `siteurl` as `http://vestiselites.com.ng`, while the public site is reachable over HTTPS. An earlier inventory recorded `siteurl` as HTTPS. Treat this as an unresolved configuration discrepancy; inspect effective redirects, canonical tags and rendered URLs before proposing any correction. Do not change either setting as part of this work.
+- Site title setting is `VE`; the public homepage title previously observed as `Home - VE`. This remains an SEO review item, not an approved change.
+- Latest settings response reports SEO tools available and enabled, but the homepage meta description setting is empty. Rank Math is active, so inspect actual rendered metadata before deciding how to correct it.
+- Read-only page retrieval for homepage ID 2305 confirms published page title `Home`, slug `home`, and permalink `https://vestiselites.com.ng/`. The REST response's exposed `meta` fields were Astra/Jetpack layout fields; Rank Math metadata fields were not exposed in that response. This does not prove Rank Math emits no metadata.
+- The Jetpack connection diagnostic reports a connected, active, healthy self-hosted site with no Jetpack connection errors. This confirms the connector relationship, not PHP/database/hosting health.
+- A public crawl of the homepage shows a broad brand proposition and a product grid with product names, descriptions and naira prices, plus Atelier, Journal and Private Consultation paths. The current page content needs a separate search-intent and commercial SEO audit; no page edits are authorized by this observation.
 
-### Production plugin inventory
-The live plugin inventory reports Rank Math SEO 1.0.284 active, WooCommerce 11.3.2 active, Vestis Elites Frontend 1.1.2 active, Jetpack 16.4 active and WP Pusher 3.0.18 active. The standalone Vestis Elites SEO Engine does not appear in this production plugin inventory; it must not be assumed installed on the live site.
+### Latest live plugin inventory
 
-Other active business-critical plugins include Paystack WooCommerce Payment Gateway 5.9.0, Elementor 4.4.3, Brevo 3.3.6, Forminator 1.57.1, Site Kit by Google 1.192.0, UpdraftPlus 1.26.16 and WP Fastest Cache 1.5.5. Query Monitor 4.0.7 is the one inactive plugin.
+The latest live plugin inventory reports 21 installed plugins: 20 active and one inactive. Rank Math SEO 1.0.284, WooCommerce 11.3.2, Vestis Elites Frontend 1.1.2, Jetpack 16.4, Elementor 4.4.3 and WP Pusher 3.0.18 are active. The standalone Vestis Elites SEO Engine does not appear in the production inventory; do not assume it is installed on the live site.
 
-The plugin inventory reports 12 available plugin updates. No plugin updates were performed. Do not bulk-update production as part of this SEO Engine project; updates require a separate compatibility and backup decision.
+Other active plugins include AddToAny Share Buttons 1.8.18, Brevo 3.3.6, Click to Chat 4.47, Essential Addons for Elementor 6.8.9, FluentSMTP 2.4.5, Forminator 1.57.1, Meta for WooCommerce 3.7.9, Paystack WooCommerce Payment Gateway 5.9.0, Site Kit by Google 1.192.0, SliceWP 1.2.16, TinyPNG 3.8.1, UpdraftPlus 1.26.16 and WPCode Lite 2.4.2. Query Monitor 4.0.7 is inactive.
 
-### Public homepage observations
-The live homepage currently exposes the main navigation, private consultation, atelier, journal, product listings and prices, and a consultation CTA. These customer-facing and commerce surfaces are protected release smoke-test paths. The public crawl displayed the homepage title as `Home - VE`; inspect the actual HTML head and Rank Math output before changing title or description ownership.
+The live inventory reports 12 available plugin updates. This count includes an update for inactive Query Monitor. No plugin updates were performed. Do not bulk-update production as part of this SEO Engine project; updates require a separate compatibility and backup decision.
 
-### Baseline limitations / next read-only checks
-The connected site inventory does not expose the live PHP version, WordPress core version, database engine/version, hosting CPU/I/O/entry-process limits, backup recency or raw server configuration. The WooCommerce system-status endpoint was not published for this production site through the connected interface. These facts remain unverified; do not infer them from staging or plugin versions. Obtain them from a supported read-only hosting/site diagnostic before any production release.
+### Public homepage and SEO observations
 
-No production settings, plugins, files, database records, SEO output or customer-facing content were changed during this baseline inspection.
+The live homepage exposes main navigation, private consultation, atelier, journal, product listings/prices and a consultation CTA. These customer-facing and commerce surfaces are protected release smoke-test paths. The rendered homepage title previously appeared as `Home - VE`; inspect the actual HTML head and Rank Math output before changing title or description ownership.
+
+### Unresolved baseline items
+
+The connected read-only tools used in this inspection did not provide usable values for live PHP version, WordPress core version, database engine/version, WooCommerce system status, backup history, sitemap status, hosting CPU/I/O/entry-process limits or raw server configuration. These facts remain unverified. Obtain them from a supported read-only hosting/site diagnostic before any production release.
+
+The current settings response also reports both `home` and `siteurl` as HTTP, conflicting with the earlier mixed-scheme record. Effective HTTPS canonical behavior remains unverified.
+
+No production settings, plugins, files, database records, SEO output or customer-facing content were changed during these inspections.

@@ -18,6 +18,9 @@ final class VE_SEO_WordPress_Agent_Registry {
 		'seo.indexing.write',
 		'seo.publish.approve',
 		'seo.production.execute',
+		'content.pages.read',
+		'content.pages.draft.write',
+		'content.pages.publish.approve',
 	);
 
 	public function __construct() {

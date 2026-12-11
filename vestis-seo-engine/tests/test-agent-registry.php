@@ -57,11 +57,11 @@ $input = array(
 	'issuer' => 'https://identity.example.test/',
 	'subject' => 'client-chatgpt-001',
 	'environment' => 'staging',
-	'scopes' => array( 'seo.read', 'seo.audit' ),
+	'scopes' => array( 'seo.read', 'seo.audit', 'content.pages.draft.write' ),
 );
 $agent = $registry->register( $input );
 ve_agent_registry_assert( is_array( $agent ) && 'pending' === $agent['status'], 'new agent is registered pending by default' );
-ve_agent_registry_assert( 0 === count( $agent['scopes'] ) || 2 === count( $agent['scopes'] ), 'agent record exposes only the configured scope list' );
+ve_agent_registry_assert( array( 'seo.read', 'seo.audit', 'content.pages.draft.write' ) === $agent['scopes'], 'agent record exposes only explicitly configured SEO and draft scopes' );
 ve_agent_registry_assert( 1 === count( $registry->list_agents() ), 'owner registry lists registered agents' );
 $bad = $input;
 $bad['scopes'] = array( 'administrator' );
