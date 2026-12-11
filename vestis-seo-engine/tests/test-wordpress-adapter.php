@@ -103,7 +103,7 @@ ve_wp_assert( 'VE-042' === $product_node['sku'] && '150000' === $product_node['o
 
 ve_wp_assert( null === $schema_service->build_for_post( 999 ), 'schema builder safely rejects missing content entities' );
 ve_wp_assert( null === $schema_service->build_for_post( 45 ), 'schema builder excludes non-published content entities' );
-$page_schema = $schema_service->build_for_post( 43 );
+$page_schema = $schema_service->build_for_post( 44 );
 $page_types = array_map( function( $node ) { return $node['@type']; }, $page_schema->to_array()['@graph'] );
 ve_wp_assert( in_array( 'WebPage', $page_types, true ) && ! in_array( 'Article', $page_types, true ) && ! in_array( 'Product', $page_types, true ), 'published pages receive WebPage schema without Article or Product nodes' );
 $article_schema = $schema_service->build_for_post( 46 );
