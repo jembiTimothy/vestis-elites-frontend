@@ -99,9 +99,11 @@ Completed in the current development cycle: schema settings default off; organiz
 
 
 ### Agent registry implementation log
-- `e4fd2b0dd62f4ab2617d2105403848f7654ba541` — added the dedicated agent registry table and version-2 database migration. The migration matcher test was corrected in `a84fb75ec0903b545209c885d88fde5ad1f64223`; CI run `48851099526` passed.
+- `e4fd2b0dd62f4ab2617d2105403848f7654ba541` — added the dedicated agent registry table and version-3 database migration with compact SHA-256 issuer/subject uniqueness keys. The migration matcher test was corrected in `a84fb75ec0903b545209c885d88fde5ad1f64223`; CI run `48851099526` passed.
 - `0691c1c0dabcb0894a6837dcb62f4cc1b9e05eae` and `6ae097c54e3c0a9e2baaca97c6de3740d056194b` — implemented the registry service, strict supported-scope allow-list, pending-by-default registration, provider issuer/subject identity uniqueness, individual scope updates, suspension and terminal revocation. Agent activation explicitly fails closed until a trusted credential verifier is configured.
 - `c85adefaa4bbeacbc864f43110a6cf7c6f85b809` and `7353b924f42c45bdfb73d3d2ad709b61f3ed4e69` — added owner-only REST management endpoints and loaded the registry service through the plugin bootstrap. Existing administrator-only route permissions are preserved.
 - `0db9664dae6b2373e5adf48520d1c06cffff02a1` and `c50638a93f011fb9893f036d1012d1ecbcbd60ee` — added registry lifecycle tests and CI coverage. Latest workflow run `48851551909` passed.
 - Management endpoints: `GET/POST /wp-json/ve-seo/v1/agents`, `POST /wp-json/ve-seo/v1/agents/{agent_id}/status`, and `POST /wp-json/ve-seo/v1/agents/{agent_id}/scopes`. All currently require WordPress `manage_options`; they are not agent authentication endpoints.
 - No OAuth provider has been selected or connected. No AI agent can authenticate to this registry yet; agent registration starts pending and activation is blocked. No agent tokens or secrets are stored.
+
+- `650ad07db375cb70aaad792d04f85cb960d5953c`, `466e46d565569055803c1777d4721ea9fef64bd5` and `be8562704f5be52fca127233a7033a762c426ae6` — moved the agent registry schema to version 3 and replaced the wide composite issuer/subject index with fixed-width SHA-256 identity keys to improve compatibility with older MySQL index limits. Workflow run `48851732384` passed on the latest implementation commit.
