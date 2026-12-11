@@ -37,9 +37,9 @@ A new architecture specification is recorded in `AGENT-CONTROL-PLANE.md`. The en
 ### Control-plane delivery status
 1. Architecture and threat-control requirements documented — complete.
 2. Provider-neutral credential-verifier contract and portable fail-closed scope/environment policy — implemented; expanded negative-case tests pass CI.
-3. OAuth provider selection/integration and persistent per-agent registry/revocation — pending; no trusted issuer or provider credentials configured.
-4. Authorization middleware and read-only agent API — pending; current REST routes remain administrator-only.
-5. Scoped write API, approval workflow, MCP adapter, security verification and staging acceptance — pending.
+3. Persistent per-agent registry, scope management, suspension and revocation — implemented as owner-only WordPress management endpoints; authentication provider integration remains pending.
+4. Trusted credential verification, agent authentication middleware and read-only agent API — pending; no agent bearer credential is accepted.
+5. Scoped agent write API, approval workflow, MCP adapter, security verification and staging acceptance — pending.
 
 ## Active work limits
 1. Phase 6 is the sole primary feature-development phase.
@@ -96,3 +96,12 @@ Completed in the current development cycle: schema settings default off; organiz
 - `5112e712f5a6bd98c08d0a54fb1faa0eec7eb808` — hardened principal/scope validation; CI run `48850599760` passed.
 - `4cb813977a535869a230a6982e31f8b16e176501` — expanded authorization regression tests for malformed scopes, case sensitivity, missing identity/scopes and environment isolation; CI run `48850607500` passed.
 - These changes are foundational only. No agent token issuer, registry, authentication middleware or agent-facing endpoint is active.
+
+
+### Agent registry implementation log
+- `e4fd2b0dd62f4ab2617d2105403848f7654ba541` — added the dedicated agent registry table and version-2 database migration. The migration matcher test was corrected in `a84fb75ec0903b545209c885d88fde5ad1f64223`; CI run `48851099526` passed.
+- `0691c1c0dabcb0894a6837dcb62f4cc1b9e05eae` and `6ae097c54e3c0a9e2baaca97c6de3740d056194b` — implemented the registry service, strict supported-scope allow-list, pending-by-default registration, provider issuer/subject identity uniqueness, individual scope updates, suspension and terminal revocation. Agent activation explicitly fails closed until a trusted credential verifier is configured.
+- `c85adefaa4bbeacbc864f43110a6cf7c6f85b809` and `7353b924f42c45bdfb73d3d2ad709b61f3ed4e69` — added owner-only REST management endpoints and loaded the registry service through the plugin bootstrap. Existing administrator-only route permissions are preserved.
+- `0db9664dae6b2373e5adf48520d1c06cffff02a1` and `c50638a93f011fb9893f036d1012d1ecbcbd60ee` — added registry lifecycle tests and CI coverage. Latest workflow run `48851551909` passed.
+- Management endpoints: `GET/POST /wp-json/ve-seo/v1/agents`, `POST /wp-json/ve-seo/v1/agents/{agent_id}/status`, and `POST /wp-json/ve-seo/v1/agents/{agent_id}/scopes`. All currently require WordPress `manage_options`; they are not agent authentication endpoints.
+- No OAuth provider has been selected or connected. No AI agent can authenticate to this registry yet; agent registration starts pending and activation is blocked. No agent tokens or secrets are stored.
