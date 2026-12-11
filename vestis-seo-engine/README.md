@@ -30,15 +30,16 @@ Included:
 - Administrator-protected content search: `GET /wp-json/ve-seo/v1/entities?search=...`.
 - Administrator-protected entity metadata endpoints: `GET` and `POST /wp-json/ve-seo/v1/metadata/{id}`. A metadata GET includes an advisory `quality` object with score, grade, issue list and corrective guidance. The administrator-only `GET /wp-json/ve-seo/v1/audit/metadata` endpoint performs a read-only duplicate title/description scan across published pages, posts and products in batches of 100, with a hard cap of 1,000 entities per run.
 
-Not yet included:
-- Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
-- Front-end metadata output hooks and output integration.
-- Entity-level schema overrides and live rich-result validation on a real WordPress staging site.
-- Sitemap or robots.txt control.
-- Redirect management.
-- Crawl/indexing controls.
-- Dashboard UI.
-- Rank Math migration or deactivation.
+Current gaps and pending acceptance:
+- Real WordPress staging acceptance for metadata and schema output, including Google Rich Results Test / Schema Markup Validator evidence.
+- Trusted OAuth identity integration, ChatGPT runtime authentication, authorization middleware and agent-facing API; the existing owner-managed agent registry is not an authentication service.
+- Controlled WordPress content adapter for draft creation/update and page-builder-aware SEO validation.
+- Sitemap and robots.txt controls.
+- Redirect management and crawl/indexing controls.
+- Expanded SEO audit coverage, reporting and analytics.
+- Rank Math migration/deactivation and SEO output ownership transfer; these remain separately approval-gated.
+- Live production PHP, WordPress core, database and hosting-resource baseline.
+
 
 
 ## Metadata administration
