@@ -36,10 +36,10 @@ A new architecture specification is recorded in `AGENT-CONTROL-PLANE.md`. The en
 
 ### Control-plane delivery status
 1. Architecture and threat-control requirements documented — complete.
-2. OAuth provider selection/integration and agent registry — pending.
-3. Authorization middleware and read-only agent API — pending.
-4. Scoped write API, approval workflow and read-back verification — pending.
-5. MCP adapter, security verification and staging acceptance — pending.
+2. Provider-neutral credential-verifier contract and portable fail-closed scope/environment policy — implemented; expanded negative-case tests pass CI.
+3. OAuth provider selection/integration and persistent per-agent registry/revocation — pending; no trusted issuer or provider credentials configured.
+4. Authorization middleware and read-only agent API — pending; current REST routes remain administrator-only.
+5. Scoped write API, approval workflow, MCP adapter, security verification and staging acceptance — pending.
 
 ## Active work limits
 1. Phase 6 is the sole primary feature-development phase.
@@ -90,3 +90,9 @@ Completed in the current development cycle: schema settings default off; organiz
 - `31ce1642eb68ae1c674570cdc9d146751464c79e` — schema preview and real-site rich-result validation/staging acceptance procedure documented.
 - Latest CI confirms PHP syntax, metadata administration JavaScript syntax, isolated core/adapter tests and database tests pass. No staging or production deployment has occurred.
 - No merge, production deployment, Rank Math deactivation or output ownership change without explicit approval.
+
+### Agent-control implementation log
+- `af63e21cf05266bd11b4c7c2e9fd60f3f6e490a6` — added the provider-neutral credential-verifier contract and portable fail-closed access policy; CI run `48850118226` passed.
+- `5112e712f5a6bd98c08d0a54fb1faa0eec7eb808` — hardened principal/scope validation; CI run `48850599760` passed.
+- `4cb813977a535869a230a6982e31f8b16e176501` — expanded authorization regression tests for malformed scopes, case sensitivity, missing identity/scopes and environment isolation; CI run `48850607500` passed.
+- These changes are foundational only. No agent token issuer, registry, authentication middleware or agent-facing endpoint is active.
