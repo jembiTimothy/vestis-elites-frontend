@@ -5,7 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class VE_SEO_Engine_Database {
-	const DB_VERSION = '2';
+	const DB_VERSION = '3';
 
 	/**
 	 * Install or upgrade engine tables.
@@ -49,6 +49,8 @@ final class VE_SEO_Engine_Database {
 			provider varchar(80) NOT NULL,
 			issuer varchar(255) NOT NULL,
 			subject varchar(191) NOT NULL,
+			issuer_hash char(64) NOT NULL,
+			subject_hash char(64) NOT NULL,
 			status varchar(20) NOT NULL DEFAULT 'pending',
 			environment varchar(20) NOT NULL,
 			scopes_json text NOT NULL,
@@ -57,7 +59,7 @@ final class VE_SEO_Engine_Database {
 			revoked_at datetime NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY agent_id (agent_id),
-			UNIQUE KEY issuer_subject (issuer, subject),
+			UNIQUE KEY identity_hash (issuer_hash, subject_hash),
 			KEY status_environment (status, environment)
 		) {$charset_collate};";
 
