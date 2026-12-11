@@ -3,6 +3,7 @@
 **Project owner:** Timothy Jembi  
 **Repository:** jembiTimothy/vestis-elites-frontend  
 **Development branch:** feature/independent-seo-engine-core  
+**Current execution branch:** execution/chatgpt-first-agent-security-baseline  
 **Primary target:** Production website (live)
 **Validation environment:** Staging
 **Production deployment:** Not authorized
@@ -37,14 +38,14 @@ Production is the primary business environment and final deployment target. Stag
 
 ## New strategic workstream — provider-neutral agent control plane
 
-A new architecture specification is recorded in `AGENT-CONTROL-PLANE.md`. The engine is to support independently authorized AI agents through a provider-neutral REST contract, with an optional MCP adapter and CMS adapters. The specification requires standards-based OAuth 2.0 authorization, per-agent scopes, short-lived credentials, revocation, audit logging, rate/resource limits, change-set approvals and environment isolation. This is design documentation, not yet an operational agent authorization implementation. No agent credentials have been issued and no new agent write endpoint is enabled.
+A new architecture specification is recorded in `AGENT-CONTROL-PLANE.md`. ChatGPT is the owner's first-party approved AI operator by policy; its runtime identity must still be cryptographically verified and scoped. Every additional agent requires the owner's explicit authorization of its identity, environment and scopes. The engine supports a provider-neutral REST contract, optional MCP adapter and future CMS adapters. Required controls include standards-based OAuth 2.0, per-agent scopes, short-lived credentials, revocation, audit logging, rate/resource limits, exact change-set approvals and environment isolation. This is an owner-approved policy and implementation plan, not yet an operational authorization service. No agent credentials have been issued and no agent-facing write endpoint is enabled.
 
 ### Control-plane delivery status
 1. Architecture and threat-control requirements documented — complete.
-2. Provider-neutral credential-verifier contract and portable fail-closed scope/environment policy — implemented; expanded negative-case tests pass CI.
+2. Provider-neutral credential-verifier contract and portable fail-closed scope/environment policy — implemented; namespaced content-read/draft/publish scopes added to the owner registry and access-policy syntax; negative-case tests pass CI.
 3. Persistent per-agent registry, scope management, suspension and revocation — implemented as owner-only WordPress management endpoints; authentication provider integration remains pending.
-4. Trusted credential verification, agent authentication middleware and read-only agent API — pending; no agent bearer credential is accepted.
-5. Scoped agent write API, approval workflow, MCP adapter, security verification and staging acceptance — pending.
+4. Trusted credential verification, agent authentication middleware and read-only agent API — pending; ChatGPT-first policy is documented, but no agent bearer credential is accepted.
+5. Scoped agent write API, content-draft adapter, approval workflow, MCP adapter, security verification and staging acceptance — pending.
 
 ## Active work limits
 1. Phase 6 is the sole primary feature-development phase.
@@ -62,6 +63,7 @@ The development branch currently contains:
 - Portable schema document model with allow-listed types, bounded graph/depth, unique top-level `@id` validation and script-context-safe JSON serialization.
 - WordPress schema graph builder for published pages, posts and WooCommerce products; administrator-only schema settings and read-only preview REST endpoints.
 - Fail-closed schema output adapter using the shared ownership/Rank Math conflict policy; output remains disabled by default.
+- Namespaced agent scopes for SEO operations and content page read/draft/publish approval; publishing remains a distinct scope.
 - Automated CI coverage for core, adapter, database and schema behavior, as reported by the latest verified run in the project log.
 
 This snapshot is not equivalent to a staging installation or production deployment.
@@ -119,3 +121,13 @@ Completed in the current development cycle: schema settings default off; organiz
 - This is a governance and engineering constraint, not a deployment. No production changes have been made or authorized.
 
 - `57701a79ad0cd3993c9606da0575379537d10a7c` — added the first read-only production baseline to `PRODUCTION-FIRST-RELEASE-CONTRACT.md`. Confirmed live site inventory, 20 active plugins, Rank Math 1.0.284, WooCommerce 11.3.2, Vestis Elites Frontend 1.1.2, no SEO Engine plugin in the production inventory, and public homepage behavior. PHP/core/database versions and hosting resource limits remain unverified; no live changes were made.
+
+
+### ChatGPT-first authorization and execution baseline
+- `48a389a9af814b11cef492a3899a1cba4eff761a` — documented ChatGPT as the first owner-approved AI operator, requiring verified runtime identity and bounded scopes; explicitly denied all additional agents until individual owner authorization.
+- `7931069cd455acddfc61f0b7897b6add979d8466` and `a424785c9b5f355924a8120fd0fee9e8b6c188fd` — added content page read/draft/publish scopes to the owner registry and expanded portable scope syntax.
+- `10edd79645558cc73194541e498e4d9c5a5a3b29` and `f1d6593974475f9025480bc360349d6217551f91` — added regression coverage proving draft-write permission does not imply publish approval and registry grants remain explicit.
+- `48856822292` — GitHub Actions run passed PHP syntax validation, admin JavaScript syntax validation and isolated core, bootstrap, WordPress adapter, database and agent-policy/registry tests for the scope changes.
+- Draft PR #4: https://github.com/jembiTimothy/vestis-elites-frontend/pull/4. It is not merged. No staging or production deployment occurred.
+- Current OAuth provider candidate is WorkOS AuthKit/Connect for MCP OAuth and third-party Agent Registration; provider selection is not locked pending account/feature and integration verification. No credentials have been created.
+- Live read-only follow-up confirmed homepage page ID 2305 is published with HTTPS permalink; the REST response did not expose Rank Math metadata fields. Jetpack connection is connected/healthy. The actual rendered HTML metadata and infrastructure baseline remain outstanding.
