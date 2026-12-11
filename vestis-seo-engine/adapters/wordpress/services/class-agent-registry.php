@@ -58,13 +58,15 @@ final class VE_SEO_WordPress_Agent_Registry {
 			'provider' => $provider,
 			'issuer' => untrailingslashit( $issuer ),
 			'subject' => $subject,
+			'issuer_hash' => hash( 'sha256', untrailingslashit( $issuer ) ),
+			'subject_hash' => hash( 'sha256', $subject ),
 			'status' => 'pending',
 			'environment' => $environment,
 			'scopes_json' => wp_json_encode( $validated_scopes ),
 			'created_at' => $now,
 			'updated_at' => $now,
 			'revoked_at' => null,
-		), array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
+		), array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ) );
 		if ( false === $inserted ) {
 			return new WP_Error( 've_seo_agent_registry_write_failed', 'Agent registration failed. The provider identity may already be registered.', array( 'status' => 409 ) );
 		}
