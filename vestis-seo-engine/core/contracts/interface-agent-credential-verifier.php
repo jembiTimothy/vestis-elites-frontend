@@ -4,8 +4,6 @@
  *
  * The SEO engine deliberately does not issue or decode OAuth tokens itself.
  */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
-
 interface VE_SEO_Core_Agent_Credential_Verifier_Interface {
 	/**
 	 * Verify a bearer credential with the configured trusted provider.
