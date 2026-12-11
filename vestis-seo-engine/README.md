@@ -33,7 +33,7 @@ Included:
 Not yet included:
 - Native WordPress administration screen for global metadata defaults, templates and per-entity metadata editing.
 - Front-end metadata output hooks and output integration.
-- Entity-level schema overrides and real-site rich-result validation.
+- Entity-level schema overrides and live rich-result validation on a real WordPress staging site.
 - Sitemap or robots.txt control.
 - Redirect management.
 - Crawl/indexing controls.
@@ -65,7 +65,27 @@ The portable core represents Schema.org JSON-LD as a validated graph document. I
 
 The WordPress adapter builds entity-specific graphs for published pages, posts and WooCommerce products. Shared graph nodes describe the Organization, WebSite and WebPage. Posts receive Article data; products receive Product and, when a valid WooCommerce price is available, Offer data with the store currency and stock availability. A BreadcrumbList is included. Featured images are included only when WordPress reports a valid featured image URL. The builder does not write content or persist schema.
 
-The front-end adapter is registered on `wp_head`, but emits JSON-LD only for singular supported content when the existing explicit output-ownership policy allows the Vestis engine and Rank Math is not detected. The default owner is `disabled`; therefore registering the adapter does not itself enable schema output. Schema settings UI, custom schema overrides, richer taxonomy breadcrumbs, and real-site rich-result validation remain future work.
+The WordPress **Vestis SEO** administration screen includes Schema Settings for explicit schema opt-in, Organization name and URL, optional logo URL, social profile URLs, output-policy status, Rank Math conflict visibility, and a read-only schema preview by published content ID. Schema settings default to disabled. The administrator-only REST endpoints are `GET` and `POST /wp-json/ve-seo/v1/schema/settings` and `GET /wp-json/ve-seo/v1/schema/preview/{id}`. Preview does not save settings or enable output. Its diagnostics separate structural validity from advisory completeness warnings and include a code, explanation and corrective recommendation for each warning. The preview also explicitly states that it does not emit front-end schema.\n\nBreadcrumbs include published page ancestors and available post/product taxonomy trails, with bounded ancestor traversal and defensive handling when taxonomy APIs or terms are unavailable. The front-end adapter is registered on `wp_head`, but emits JSON-LD only for singular supported content when the existing explicit output-ownership policy allows the Vestis engine and Rank Math is not detected. The default owner is `disabled`; therefore registering the adapter does not itself enable schema output.
+
+ 
+## Schema preview and staging acceptance
+
+The schema preview is an administrator-only, read-only inspection tool. It accepts a published page, post or WooCommerce product ID and returns the generated graph, current opt-in state, output-policy status and quality diagnostics. A structurally valid graph can still carry advisory warnings; warnings do not imply that Google will award a rich result.
+
+Before Phase 6 can be accepted, perform these checks on a real WordPress staging installation:
+
+1. Install the feature branch on staging only, with a verified backup and rollback path. Do not install on production.
+2. Open **Vestis SEO → Schema Settings** as an administrator. Confirm schema output is disabled by default and the current output owner/Rank Math conflict is visible.
+3. Save a valid Organization name and canonical URL; optionally save a logo and public social profile URLs. Confirm settings reload accurately after navigation.
+4. Preview at least one published page, one published post and one published WooCommerce product. Confirm the graph types match the content type, entity URLs are correct, product offer currency matches WooCommerce, and breadcrumbs follow the available parent/category hierarchy.
+5. Preview a draft, private or missing content ID. The endpoint must refuse to generate a preview for it.
+6. Review each diagnostic code and recommendation. Add missing descriptions or featured images where appropriate; confirm diagnostics update on the next preview.
+7. Confirm preview requests do not change settings and do not cause front-end JSON-LD output.
+8. Confirm the front-end output remains blocked while ownership is disabled, Rank Math is detected, or ownership is otherwise invalid.
+9. Use Google's Rich Results Test and Schema Markup Validator against staging URLs only after any intentional output test has been explicitly approved. Review parsing errors, warnings and unsupported rich-result types; passing a validator is not a guarantee of rich-result eligibility or display.
+10. Record screenshots, endpoint responses, tested content IDs, validator results, plugin versions and any conflicts in the Phase 6 acceptance record. Production activation remains a separate approval gate.
+
+Automated CI verifies deterministic core and adapter behavior. It does not substitute for these real-site staging checks.
 
 ## Metadata ownership and Rank Math safety
 
