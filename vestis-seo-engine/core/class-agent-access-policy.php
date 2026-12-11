@@ -2,8 +2,6 @@
 /**
  * Provider-neutral, fail-closed agent access policy.
  */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
-
 final class VE_SEO_Core_Agent_Access_Policy {
 	/**
 	 * Validate a normalized principal and enforce an exact granted scope.
