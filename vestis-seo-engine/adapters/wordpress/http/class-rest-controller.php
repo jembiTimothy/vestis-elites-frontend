@@ -3,6 +3,7 @@
  * WordPress REST API adapter.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
+require_once dirname( __DIR__ ) . '/services/class-agent-registry.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-settings-service.php';
 require_once dirname( __DIR__ ) . '/services/class-settings-store.php';
 require_once dirname( __DIR__ ) . '/services/class-metadata-service.php';
@@ -20,6 +21,7 @@ final class VE_SEO_Engine_REST_Controller {
 	private $schema_settings;
 	private $schema_service;
 	private $output_policy;
+	private $agent_registry;
 
 	public function __construct( VE_SEO_Core_Settings_Store_Interface $settings = null ) {
 		$settings = $settings ? $settings : new VE_SEO_WordPress_Settings_Store();
@@ -30,9 +32,32 @@ final class VE_SEO_Engine_REST_Controller {
 		$this->schema_settings = new VE_SEO_WordPress_Schema_Settings_Service( $settings );
 		$this->schema_service = new VE_SEO_WordPress_Schema_Service( null, $settings );
 		$this->output_policy = new VE_SEO_WordPress_Metadata_Output_Policy( $settings );
+		$this->agent_registry = new VE_SEO_WordPress_Agent_Registry();
 	}
 
 	public function register_routes() {
+		register_rest_route( 've-seo/v1', '/agents', array(
+			array(
+				'methods' => WP_REST_Server::READABLE,
+				'callback' => array( $this, 'list_agents' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+			),
+			array(
+				'methods' => 'POST',
+				'callback' => array( $this, 'register_agent' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+			),
+		) );
+		register_rest_route( 've-seo/v1', '/agents/(?P<agent_id>vea_[a-f0-9]{32})/status', array(
+			'methods' => 'POST',
+			'callback' => array( $this, 'update_agent_status' ),
+			'permission_callback' => array( $this, 'can_manage' ),
+		) );
+		register_rest_route( 've-seo/v1', '/agents/(?P<agent_id>vea_[a-f0-9]{32})/scopes', array(
+			'methods' => 'POST',
+			'callback' => array( $this, 'update_agent_scopes' ),
+			'permission_callback' => array( $this, 'can_manage' ),
+		) );
 		register_rest_route( 've-seo/v1', '/health', array(
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => array( $this, 'get_health' ),
@@ -81,6 +106,39 @@ final class VE_SEO_Engine_REST_Controller {
 				'permission_callback' => array( $this, 'can_manage' ),
 			),
 		) );
+	}
+
+	public function list_agents() {
+		return rest_ensure_response( array( 'agents' => $this->agent_registry->list_agents(), 'activation_available' => false ) );
+	}
+
+	public function register_agent( $request ) {
+		$payload = is_object( $request ) && method_exists( $request, 'get_json_params' ) ? $request->get_json_params() : null;
+		$result = $this->agent_registry->register( $payload );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return new WP_REST_Response( $result, 201 );
+	}
+
+	public function update_agent_status( $request ) {
+		$id = is_object( $request ) && method_exists( $request, 'get_param' ) ? (string) $request->get_param( 'agent_id' ) : '';
+		$payload = is_object( $request ) && method_exists( $request, 'get_json_params' ) ? $request->get_json_params() : null;
+		if ( ! is_array( $payload ) || ! isset( $payload['status'] ) || ! is_string( $payload['status'] ) ) {
+			return new WP_Error( 've_seo_agent_invalid_status_request', 'A status value is required.', array( 'status' => 400 ) );
+		}
+		$result = $this->agent_registry->update_status( $id, $payload['status'] );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return rest_ensure_response( $result );
+	}
+
+	public function update_agent_scopes( $request ) {
+		$id = is_object( $request ) && method_exists( $request, 'get_param' ) ? (string) $request->get_param( 'agent_id' ) : '';
+		$payload = is_object( $request ) && method_exists( $request, 'get_json_params' ) ? $request->get_json_params() : null;
+		if ( ! is_array( $payload ) || ! isset( $payload['scopes'] ) || ! is_array( $payload['scopes'] ) ) {
+			return new WP_Error( 've_seo_agent_invalid_scopes_request', 'A scopes array is required.', array( 'status' => 400 ) );
+		}
+		$result = $this->agent_registry->update_scopes( $id, $payload['scopes'] );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return rest_ensure_response( $result );
 	}
 
 	public function get_schema_settings() {
