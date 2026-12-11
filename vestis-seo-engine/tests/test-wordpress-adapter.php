@@ -35,7 +35,7 @@ function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post( $post_id ) { return in_array( (int) $post_id, array( 42, 43, 44 ), true ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => 'product', 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
+function get_post( $post_id ) { $types = array( 42 => 'product', 43 => 'page', 44 => 'post' ); if ( 45 === (int) $post_id ) { return (object) array( 'ID' => 45, 'post_type' => 'post', 'post_content' => 'Draft content.', 'post_status' => 'draft' ); } return isset( $types[ (int) $post_id ] ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => $types[ (int) $post_id ], 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
 function get_the_title( $post ) { return 'Linen Two-Piece'; }
 function get_the_excerpt( $post ) { return ''; }
 function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
@@ -100,6 +100,21 @@ ve_wp_assert( in_array( 'Organization', $product_schema_types, true ) && in_arra
 $product_node = null;
 foreach ( $product_schema->to_array()['@graph'] as $node ) { if ( 'Product' === $node['@type'] ) { $product_node = $node; } }
 ve_wp_assert( 'VE-042' === $product_node['sku'] && '150000' === $product_node['offers']['price'] && 'NGN' === $product_node['offers']['priceCurrency'], 'product schema uses WooCommerce SKU, price and store currency' );
+
+ve_wp_assert( null === $schema_service->build_for_post( 999 ), 'schema builder safely rejects missing content entities' );
+ve_wp_assert( null === $schema_service->build_for_post( 45 ), 'schema builder excludes non-published content entities' );
+$page_schema = $schema_service->build_for_post( 43 );
+$page_types = array_map( function( $node ) { return $node['@type']; }, $page_schema->to_array()['@graph'] );
+ve_wp_assert( in_array( 'WebPage', $page_types, true ) && ! in_array( 'Article', $page_types, true ) && ! in_array( 'Product', $page_types, true ), 'published pages receive WebPage schema without Article or Product nodes' );
+$article_schema = $schema_service->build_for_post( 44 );
+$article_types = array_map( function( $node ) { return $node['@type']; }, $article_schema->to_array()['@graph'] );
+ve_wp_assert( in_array( 'WebPage', $article_types, true ) && in_array( 'Article', $article_types, true ) && ! in_array( 'Product', $article_types, true ), 'published posts receive both WebPage and Article schema nodes' );
+$article_node = null;
+foreach ( $article_schema->to_array()['@graph'] as $node ) { if ( 'Article' === $node['@type'] ) { $article_node = $node; } }
+ve_wp_assert( '2026-12-01T10:00:00+00:00' === $article_node['datePublished'] && '2026-12-02T10:00:00+00:00' === $article_node['dateModified'], 'Article schema includes publication and modification dates' );
+$page_diagnostics = $schema_service->get_diagnostics( $page_schema );
+ve_wp_assert( true === $page_diagnostics['valid'] && isset( $page_diagnostics['warning_count'], $page_diagnostics['warnings'] ), 'schema diagnostics distinguish structural validity from actionable quality warnings' );
+
 
 
 $service_settings = new VE_SEO_WP_Test_Settings();
