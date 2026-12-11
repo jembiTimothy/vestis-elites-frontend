@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/independent-seo-engine-core
+      - 'execution/**'
   pull_request:
     branches:
       - main
+      - feature/independent-seo-engine-core
 
 permissions:
   contents: read
