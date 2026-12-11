@@ -70,6 +70,7 @@ final class VE_SEO_WordPress_Abilities {
 				array(
 					'label' => $definition['label'],
 					'description' => $definition['description'],
+					'category' => 'uncategorized',
 					'input_schema' => $definition['input_schema'],
 					'execute_callback' => $definition['callback'],
 					'required_capabilities' => array( 'manage_options' ),
