@@ -16,6 +16,8 @@ define( 'VE_SEO_ENGINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VE_SEO_ENGINE_URL', plugin_dir_url( __FILE__ ) );
 
 // Platform-neutral contracts and registry.
+require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-agent-credential-verifier.php';
+require_once VE_SEO_ENGINE_PATH . 'core/class-agent-access-policy.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-module.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-module-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-settings-store.php';
