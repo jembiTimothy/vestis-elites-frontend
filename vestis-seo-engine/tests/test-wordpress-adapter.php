@@ -35,7 +35,7 @@ function rest_ensure_response( $data ) { return $data; }
 function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/'; }
 function plugin_dir_url( $file ) { return 'https://example.test/plugins/vestis-seo-engine/'; }
 function absint( $value ) { return abs( (int) $value ); }
-function get_post( $post_id ) { $types = array( 42 => 'product', 43 => 'page', 44 => 'post' ); if ( 45 === (int) $post_id ) { return (object) array( 'ID' => 45, 'post_type' => 'post', 'post_content' => 'Draft content.', 'post_status' => 'draft' ); } return isset( $types[ (int) $post_id ] ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => $types[ (int) $post_id ], 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
+function get_post( $post_id ) { $types = array( 42 => 'product', 43 => 'product', 44 => 'page', 46 => 'post' ); if ( 45 === (int) $post_id ) { return (object) array( 'ID' => 45, 'post_type' => 'post', 'post_content' => 'Draft content.', 'post_status' => 'draft' ); } return isset( $types[ (int) $post_id ] ) ? (object) array( 'ID' => (int) $post_id, 'post_type' => $types[ (int) $post_id ], 'post_content' => 'A premium linen two-piece made for warm-weather occasions.', 'post_status' => 'publish' ) : null; }
 function get_the_title( $post ) { return 'Linen Two-Piece'; }
 function get_the_excerpt( $post ) { return ''; }
 function wp_trim_words( $text, $count, $more ) { return 'A premium linen two-piece made for warm-weather occasions.'; }
@@ -106,7 +106,7 @@ ve_wp_assert( null === $schema_service->build_for_post( 45 ), 'schema builder ex
 $page_schema = $schema_service->build_for_post( 43 );
 $page_types = array_map( function( $node ) { return $node['@type']; }, $page_schema->to_array()['@graph'] );
 ve_wp_assert( in_array( 'WebPage', $page_types, true ) && ! in_array( 'Article', $page_types, true ) && ! in_array( 'Product', $page_types, true ), 'published pages receive WebPage schema without Article or Product nodes' );
-$article_schema = $schema_service->build_for_post( 44 );
+$article_schema = $schema_service->build_for_post( 46 );
 $article_types = array_map( function( $node ) { return $node['@type']; }, $article_schema->to_array()['@graph'] );
 ve_wp_assert( in_array( 'WebPage', $article_types, true ) && in_array( 'Article', $article_types, true ) && ! in_array( 'Product', $article_types, true ), 'published posts receive both WebPage and Article schema nodes' );
 $article_node = null;
