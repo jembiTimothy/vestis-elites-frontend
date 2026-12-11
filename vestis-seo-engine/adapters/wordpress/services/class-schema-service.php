@@ -66,6 +66,57 @@ final class VE_SEO_WordPress_Schema_Service {
 		$document = VE_SEO_Core_Schema_Document::from_graph( $nodes );
 		return $document ? $document : null;
 	}
+
+	/**
+	 * Return actionable quality diagnostics for a generated graph.
+	 * Structural validity is guaranteed by VE_SEO_Core_Schema_Document; these
+	 * checks identify useful completeness improvements without blocking preview.
+	 *
+	 * @param VE_SEO_Core_Schema_Document $document Validated schema document.
+	 * @return array
+	 */
+	public function get_diagnostics( VE_SEO_Core_Schema_Document $document ) {
+		$nodes = $document->to_array()['@graph'];
+		$by_type = array();
+		foreach ( $nodes as $node ) {
+			$by_type[ $node['@type'] ] = $node;
+		}
+		$warnings = array();
+		$add_warning = function( $code, $message, $recommendation ) use ( &$warnings ) {
+			$warnings[] = array( 'code' => $code, 'message' => $message, 'recommendation' => $recommendation );
+		};
+		if ( empty( $by_type['Organization']['name'] ) || empty( $by_type['Organization']['url'] ) ) {
+			$add_warning( 'organization_identity_incomplete', 'Organization identity is incomplete.', 'Set a clear organization name and canonical website URL in Schema Settings.' );
+		}
+		if ( empty( $by_type['WebPage']['description'] ) ) {
+			$add_warning( 'webpage_description_missing', 'The WebPage node has no description.', 'Add a concise, page-specific meta description.' );
+		}
+		if ( empty( $by_type['WebPage']['primaryImageOfPage']['url'] ) ) {
+			$add_warning( 'webpage_image_missing', 'The page has no featured image connected to its WebPage schema.', 'Add a relevant featured image where the content type supports one.' );
+		}
+		if ( isset( $by_type['Article'] ) ) {
+			if ( empty( $by_type['Article']['datePublished'] ) ) {
+				$add_warning( 'article_date_published_missing', 'The Article node has no publication date.', 'Ensure the post has a valid publication date.' );
+			}
+			if ( empty( $by_type['Article']['image'] ) ) {
+				$add_warning( 'article_image_missing', 'The Article node has no image.', 'Add a representative featured image to the article.' );
+			}
+		}
+		if ( isset( $by_type['Product'] ) && empty( $by_type['Product']['offers'] ) ) {
+			$add_warning( 'product_offer_missing', 'The Product node has no offer information.', 'Confirm the WooCommerce product has a valid price.' );
+		}
+		if ( empty( $by_type['BreadcrumbList']['itemListElement'] ) ) {
+			$add_warning( 'breadcrumb_items_missing', 'The BreadcrumbList has no usable items.', 'Check the content permalink and its parent or category relationships.' );
+		}
+		return array(
+			'valid' => true,
+			'structural_validity' => 'passed',
+			'warning_count' => count( $warnings ),
+			'warnings' => $warnings,
+			'note' => 'Quality warnings are advisory and do not invalidate an otherwise structurally valid graph.',
+		);
+	}
+
 	/**
 	 * Build a bounded, hierarchical breadcrumb trail for supported published content.
 	 *
