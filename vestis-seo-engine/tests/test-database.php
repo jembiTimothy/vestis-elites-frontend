@@ -21,7 +21,7 @@ function wp_json_encode( $value ) { return json_encode( $value ); }
 function current_time( $type, $gmt = false ) { return '2026-12-09 12:00:00'; }
 function dbDelta( $sql ) {
 	$GLOBALS['ve_db_delta_calls']++;
-	if ( preg_match( '/CREATE TABLE\s+([a-zA-Z0-9_]+)/', $sql, $matches ) && $matches[1] !== $GLOBALS['ve_db_fail_table'] ) {
+	if ( preg_match( '/CREATE TABLE\\s+([a-zA-Z0-9_]+)/', $sql, $matches ) && $matches[1] !== $GLOBALS['ve_db_fail_table'] ) {
 		$GLOBALS['ve_db_tables'][ $matches[1] ] = true;
 	}
 	return array();
@@ -43,23 +43,24 @@ function ve_db_assert( $condition, $message ) {
 }
 require_once __DIR__ . '/../vestis-seo-engine.php';
 
-ve_db_assert( true === VE_SEO_Engine_Database::install(), 'installer confirms both required tables exist' );
-ve_db_assert( '1' === get_option( 've_seo_engine_db_version' ), 'schema version is recorded after successful installation' );
+ve_db_assert( true === VE_SEO_Engine_Database::install(), 'installer confirms all required tables exist' );
+ve_db_assert( '2' === get_option( 've_seo_engine_db_version' ), 'schema version is recorded after successful installation' );
+ve_db_assert( isset( $GLOBALS['ve_db_tables']['wp_ve_seo_agents'] ), 'agent registry table is created' );
 $first_calls = $GLOBALS['ve_db_delta_calls'];
 ve_db_assert( true === VE_SEO_Engine_Database::install(), 'repeated installation remains successful' );
-ve_db_assert( 4 === $GLOBALS['ve_db_delta_calls'] && $first_calls === 2, 'installer safely re-runs dbDelta for idempotent schema checks' );
+ve_db_assert( 6 === $GLOBALS['ve_db_delta_calls'] && $first_calls === 3, 'installer safely re-runs dbDelta for idempotent schema checks' );
 
-$GLOBALS['ve_db_options']['ve_seo_engine_db_version'] = '0';
+$GLOBALS['ve_db_options']['ve_seo_engine_db_version'] = '1';
 $GLOBALS['ve_db_delta_calls'] = 0;
 VE_SEO_Engine::instance()->maybe_upgrade_database();
-ve_db_assert( '1' === get_option( 've_seo_engine_db_version' ), 'lifecycle upgrades an outdated schema version' );
+ve_db_assert( '2' === get_option( 've_seo_engine_db_version' ), 'lifecycle upgrades an existing version-one installation' );
 $upgrade_calls = $GLOBALS['ve_db_delta_calls'];
 VE_SEO_Engine::instance()->maybe_upgrade_database();
 ve_db_assert( $upgrade_calls === $GLOBALS['ve_db_delta_calls'], 'lifecycle skips installation when schema version is current' );
 
-$GLOBALS['ve_db_options']['ve_seo_engine_db_version'] = '0';
-unset( $GLOBALS['ve_db_tables']['wp_ve_seo_logs'] );
-$GLOBALS['ve_db_fail_table'] = 'wp_ve_seo_logs';
+$GLOBALS['ve_db_options']['ve_seo_engine_db_version'] = '1';
+unset( $GLOBALS['ve_db_tables']['wp_ve_seo_agents'] );
+$GLOBALS['ve_db_fail_table'] = 'wp_ve_seo_agents';
 VE_SEO_Engine::instance()->maybe_upgrade_database();
-ve_db_assert( '0' === get_option( 've_seo_engine_db_version' ), 'failed table verification does not advance schema version' );
+ve_db_assert( '1' === get_option( 've_seo_engine_db_version' ), 'failed agent-table verification does not advance schema version' );
 echo "Database installation and lifecycle tests passed.\n";
