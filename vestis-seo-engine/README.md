@@ -93,6 +93,11 @@ Metadata output is disabled by default. The ownership setting is `metadata_outpu
 
 The WordPress policy blocks engine output whenever Rank Math is detected, even if the engine has been configured as the owner. Engine output can only be enabled when the ownership value is explicitly set to `vestis_engine` and Rank Math is no longer detected. This policy does not deactivate Rank Math or migrate its data. Do not change ownership or activate output until migration and staging verification are complete.
 
+
+## AI agent execution and authorization
+
+The provider-neutral AI agent control-plane architecture, security requirements, permission model and staged delivery gates are documented in [AGENT-CONTROL-PLANE.md](AGENT-CONTROL-PLANE.md). The design supports multiple independently authorized AI agents and future CMS adapters; it does not make WordPress or any single AI provider a requirement. This specification is not an operational authorization API: agent write access remains unavailable until the OAuth integration, authorization middleware, audit controls and security acceptance tests are implemented.
+
 ## Design boundaries
 
 - `core/` contains platform-neutral contracts, value objects and registry logic only. It must not call WordPress functions, depend on WordPress globals, or reference WordPress runtime classes.
