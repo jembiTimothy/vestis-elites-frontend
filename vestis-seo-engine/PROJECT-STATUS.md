@@ -30,13 +30,24 @@
 | 11 | Security, performance and full testing | Continuous control | Applies from Phase 1 through rollout | Automated tests, permission/validation review, resource budgets, compatibility checks and staging regression evidence recorded |
 | 12 | Staging verification and controlled rollout | Pending | Phases 4–11 accepted | Backup/rollback plan, staging acceptance, conflict checks, measured resource behavior and explicit owner approval before production changes |
 
+## New strategic workstream — provider-neutral agent control plane
+
+A new architecture specification is recorded in `AGENT-CONTROL-PLANE.md`. The engine is to support independently authorized AI agents through a provider-neutral REST contract, with an optional MCP adapter and CMS adapters. The specification requires standards-based OAuth 2.0 authorization, per-agent scopes, short-lived credentials, revocation, audit logging, rate/resource limits, change-set approvals and environment isolation. This is design documentation, not yet an operational agent authorization implementation. No agent credentials have been issued and no new agent write endpoint is enabled.
+
+### Control-plane delivery status
+1. Architecture and threat-control requirements documented — complete.
+2. OAuth provider selection/integration and agent registry — pending.
+3. Authorization middleware and read-only agent API — pending.
+4. Scoped write API, approval workflow and read-back verification — pending.
+5. MCP adapter, security verification and staging acceptance — pending.
+
 ## Active work limits
 1. Phase 6 is the sole primary feature-development phase.
 2. Phase 4 may receive only supporting integration changes required by Phase 6 or a verified defect.
 3. Phase 5 and Phase 9 are in verification status; they must not receive new scope until their current acceptance checks are completed or a defect is recorded.
 4. Phase 11 runs as a continuous quality control, not as an independent feature stream.
 5. Phase 7, 8 and 10 remain pending until their dependencies are accepted.
-6. No production deployment, merge to the default branch, Rank Math deactivation, or front-end output takeover is permitted without explicit approval.
+6. No production deployment, merge to the default branch, Rank Math deactivation, or front-end output takeover is permitted without explicit approval.\n7. Agent-control implementation must remain fail-closed; do not expose agent write access until authentication, authorization, revocation and security tests pass.
 
 ## Current verified implementation snapshot
 The development branch currently contains:
