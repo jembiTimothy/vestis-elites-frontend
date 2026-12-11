@@ -117,3 +117,5 @@ Completed in the current development cycle: schema settings default off; organiz
 ### Production-first governance update
 - `b84ede1e4df2d29e4fdfe06ee22b18fa6fa4f529` — added `PRODUCTION-FIRST-RELEASE-CONTRACT.md`. Production is explicitly the primary target; staging is only the validation environment. It defines environment isolation, production baseline, compatibility/resource checks, backup and rollback, separate agent credentials and grants, owner approval, controlled rollout and post-release acceptance.
 - This is a governance and engineering constraint, not a deployment. No production changes have been made or authorized.
+
+- `57701a79ad0cd3993c9606da0575379537d10a7c` — added the first read-only production baseline to `PRODUCTION-FIRST-RELEASE-CONTRACT.md`. Confirmed live site inventory, 20 active plugins, Rank Math 1.0.284, WooCommerce 11.3.2, Vestis Elites Frontend 1.1.2, no SEO Engine plugin in the production inventory, and public homepage behavior. PHP/core/database versions and hosting resource limits remain unverified; no live changes were made.
