@@ -31,3 +31,4 @@ jobs:
           php vestis-seo-engine/tests/test-bootstrap.php
           php vestis-seo-engine/tests/test-wordpress-adapter.php
           php vestis-seo-engine/tests/test-database.php
+          php vestis-seo-engine/tests/test-agent-access-policy.php
