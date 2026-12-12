@@ -59,6 +59,7 @@ These actions require account-owner authentication and consent. The assistant ca
 ## Current status
 
 Provider selected for implementation planning; no Auth0 tenant has been provisioned or connected. No client ID, secret, token, issuer or audience has been created. No agent authentication or execution is active. This decision authorizes repository development only; it does not authorize WordPress deployment, production access, or paid services.
+
 ## PHP dependency compatibility review
 
 The plugin currently declares PHP 7.4 as its minimum. The current `firebase/php-jwt` major release requires PHP 8.0; its older 6.x line has a published security advisory affecting versions before 7.0. It is therefore not an acceptable default for this plugin while PHP 7.4 compatibility remains a requirement. Do not pin an affected 6.x release merely to preserve the declared baseline.
@@ -66,3 +67,11 @@ The plugin currently declares PHP 7.4 as its minimum. The current `firebase/php-
 A candidate, `miladrahimi/php-jwt` 3.4.0, currently declares PHP >=7.4, supports RSA RS256 verification, multiple keys and `kid` handling, and was updated in November 2026. It is not yet approved for production use: its dependency tree, implementation, security history, test coverage, and practical integration with Auth0 JWKS must be reviewed. JWKS-to-verifier key construction and rotation behavior must be tested rather than assumed. The candidate review is not a dependency installation or a completed verifier.
 
 **Current implementation gate:** retain PHP 7.4 compatibility unless a verified production PHP baseline authorizes a deliberate minimum-version change. Do not add JWT parsing/signature code by hand. Do not enable agent authentication until a maintained library and the full negative-case test suite are accepted.
+
+## Auth0 provisioning progress — 12 December 2026
+
+The owner has now created an Auth0 account, a Machine-to-Machine application, and a dedicated Vestis Elites SEO Engine API, and has entered the eight intended API permissions in the Auth0 dashboard. This supersedes the earlier statement that no Auth0 account/application/API had been created.
+
+The screenshots reviewed establish that these dashboard resources exist. They do not yet establish the exact tenant issuer URL, API audience/identifier, saved presence of all eight scopes, M2M grant selection, client credential availability, or a successful token issuance. Those values must be verified from the relevant Auth0 settings before implementation can be configured against a real tenant.
+
+No client secret has been shared or stored. No Auth0 token has been issued to this assistant or the SEO Engine. No agent is authenticated or authorized, and no WordPress site has been changed. Account-owner-only actions remain limited to verifying settings and placing the secret directly into a secure server-side configuration; do not send secrets in chat.
