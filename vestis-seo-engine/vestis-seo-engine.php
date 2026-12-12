@@ -42,6 +42,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/includes/class-module-regi
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-database.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-agent-registry.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-agent-authenticator.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-auth0-credential-verifier.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-repository.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-logger.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-settings-store.php';
