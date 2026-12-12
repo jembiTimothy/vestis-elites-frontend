@@ -48,7 +48,7 @@ jobs:
       - name: Verify Composer autoloader and JWT verifier classes
         working-directory: vestis-seo-engine
         run: |
-          php -r "require 'vendor/autoload.php'; if (!class_exists('MiladRahimi\\Jwt\\Parser\\Parser') || !class_exists('MiladRahimi\\Jwt\\Verify\\VerifierFactory')) { fwrite(STDERR, 'JWT package autoload verification failed'.PHP_EOL); exit(1); } echo 'JWT dependency autoload verified'.PHP_EOL;"
+          php -r "require 'vendor/autoload.php'; if (!class_exists('MiladRahimi\\Jwt\\Parser') || !class_exists('MiladRahimi\\Jwt\\VerifierFactory')) { fwrite(STDERR, 'JWT package autoload verification failed'.PHP_EOL); exit(1); } echo 'JWT dependency autoload verified'.PHP_EOL;"
 
       - name: Preserve built plugin for deployment branch
         run: |
