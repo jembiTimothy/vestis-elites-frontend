@@ -119,7 +119,15 @@ final class VE_SEO_WordPress_Agent_Registry {
 
 	public function update_status( $agent_id, $status ) {
 		global $wpdb;
-		if ( 'active' === $status ) { return new WP_Error( 've_seo_agent_auth_not_configured', 'Agent activation is blocked until a trusted credential verifier is configured and tested.', array( 'status' => 409 ) ); }
+		if ( 'active' === $status ) {
+			$issuer = defined( 'VE_SEO_AUTH0_ISSUER' ) ? VE_SEO_AUTH0_ISSUER : '';
+			$audience = defined( 'VE_SEO_AUTH0_AUDIENCE' ) ? VE_SEO_AUTH0_AUDIENCE : '';
+			$environment = defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : '';
+			$parts = is_string( $issuer ) && function_exists( 'wp_parse_url' ) ? wp_parse_url( $issuer ) : false;
+			if ( ! is_string( $audience ) || '' === trim( $audience ) || ! is_array( $parts ) || 'https' !== strtolower( isset( $parts['scheme'] ) ? $parts['scheme'] : '' ) || empty( $parts['host'] ) || ! in_array( $environment, array( 'staging', 'production' ), true ) || ! function_exists( 'openssl_verify' ) ) {
+				return new WP_Error( 've_seo_agent_auth_not_configured', 'Agent activation requires valid Auth0 issuer and audience configuration, a valid environment, and OpenSSL.', array( 'status' => 409 ) );
+			}
+		}
 		if ( ! in_array( $status, array( 'suspended', 'revoked' ), true ) ) {
 			return new WP_Error( 've_seo_agent_invalid_status', 'Status must be active, suspended or revoked.', array( 'status' => 400 ) );
 		}
