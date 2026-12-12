@@ -128,7 +128,7 @@ final class VE_SEO_WordPress_Agent_Registry {
 				return new WP_Error( 've_seo_agent_auth_not_configured', 'Agent activation requires valid Auth0 issuer and audience configuration, a valid environment, and OpenSSL.', array( 'status' => 409 ) );
 			}
 		}
-		if ( ! in_array( $status, array( 'suspended', 'revoked' ), true ) ) {
+		if ( ! in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ) {
 			return new WP_Error( 've_seo_agent_invalid_status', 'Status must be active, suspended or revoked.', array( 'status' => 400 ) );
 		}
 		$current = $this->get( $agent_id );
