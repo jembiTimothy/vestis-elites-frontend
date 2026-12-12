@@ -49,7 +49,7 @@ jobs:
         working-directory: vestis-seo-engine
         run: |
           php -r "require 'vendor/autoload.php'; if (!class_exists('MiladRahimi\\Jwt\\Parser') || !class_exists('MiladRahimi\\Jwt\\VerifierFactory') || !class_exists('MiladRahimi\\Jwt\\Cryptography\\Algorithms\\Rsa\\RS256Verifier') || !class_exists('MiladRahimi\\Jwt\\Cryptography\\Keys\\RsaPublicKey')) { fwrite(STDERR, 'JWT package autoload verification failed'.PHP_EOL); exit(1); } echo 'JWT dependency autoload verified'.PHP_EOL;"
-          php -r "define('ABSPATH', __DIR__); require 'vendor/autoload.php'; require 'adapters/wordpress/services/class-auth0-credential-verifier.php'; if (!class_exists('VE_SEO_WordPress_Auth0_Credential_Verifier')) { exit(1); } echo 'Auth0 verifier adapter loads'.PHP_EOL;"
+          php -r "define('ABSPATH', __DIR__); require 'vendor/autoload.php'; require 'core/contracts/interface-agent-credential-verifier.php'; require 'adapters/wordpress/services/class-auth0-credential-verifier.php'; if (!class_exists('VE_SEO_WordPress_Auth0_Credential_Verifier')) { exit(1); } echo 'Auth0 verifier adapter loads with its contract'.PHP_EOL;"
           if grep -q 'openssl_verify' adapters/wordpress/services/class-auth0-credential-verifier.php; then echo 'Custom JWT signature verification is prohibited' >&2; exit 1; fi
 
       - name: Preserve built plugin for deployment branch
