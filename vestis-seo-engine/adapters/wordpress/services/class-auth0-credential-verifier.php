@@ -55,7 +55,8 @@ final class VE_SEO_WordPress_Auth0_Credential_Verifier implements VE_SEO_Core_Ag
 			if ( 1 !== $verified ) { return null; }
 
 			$now = time();
-			if ( ! isset( $claims['iss'], $claims['sub'], $claims['aud'], $claims['exp'], $claims['nbf'] ) || ! is_string( $claims['iss'] ) || ! hash_equals( $issuer, $claims['iss'] ) || ! is_string( $claims['sub'] ) || '' === trim( $claims['sub'] ) || ! is_int( $claims['exp'] ) || ! is_int( $claims['nbf'] ) || $claims['exp'] <= $now || $claims['nbf'] > $now ) { return null; }
+			if ( ! isset( $claims['iss'], $claims['sub'], $claims['aud'], $claims['exp'] ) || ! is_string( $claims['iss'] ) || ! hash_equals( $issuer, $claims['iss'] ) || ! is_string( $claims['sub'] ) || '' === trim( $claims['sub'] ) || ! is_int( $claims['exp'] ) || $claims['exp'] <= $now ) { return null; }
+			if ( isset( $claims['nbf'] ) && ( ! is_int( $claims['nbf'] ) || $claims['nbf'] > $now ) ) { return null; }
 			$audiences = is_array( $claims['aud'] ) ? $claims['aud'] : array( $claims['aud'] );
 			if ( ! in_array( $audience, $audiences, true ) ) { return null; }
 			if ( isset( $claims['iat'] ) && ( ! is_int( $claims['iat'] ) || $claims['iat'] > $now + 60 ) ) { return null; }
