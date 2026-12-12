@@ -1,0 +1,21 @@
+{
+  "name": "vestis-elites/seo-engine",
+  "description": "Independent SEO engine for Vestis Elites",
+  "type": "wordpress-plugin",
+  "license": "proprietary",
+  "require": {
+    "php": ">=7.4",
+    "ext-json": "*",
+    "ext-openssl": "*",
+    "miladrahimi/php-jwt": "3.4.0"
+  },
+  "config": {
+    "platform": {
+      "php": "7.4.0"
+    },
+    "sort-packages": true,
+    "optimize-autoloader": true,
+    "classmap-authoritative": true,
+    "allow-plugins": false
+  }
+}

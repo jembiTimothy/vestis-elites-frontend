@@ -1,0 +1,85 @@
+{
+    "packages": [
+        {
+            "name": "miladrahimi/php-jwt",
+            "version": "v3.4.0",
+            "version_normalized": "3.4.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/miladrahimi/php-jwt.git",
+                "reference": "fb06348f61ff727079ec6a2dfb646487d0d17910"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/miladrahimi/php-jwt/zipball/fb06348f61ff727079ec6a2dfb646487d0d17910",
+                "reference": "fb06348f61ff727079ec6a2dfb646487d0d17910",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "ext-openssl": "*",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.6"
+            },
+            "suggest": {
+                "ext-sodium": "Sodium extension is required for the EdDSA and Ed25519 algorithms"
+            },
+            "time": "2026-08-01T13:11:08+00:00",
+            "published-time": "2026-08-01T14:37:47+00:00",
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "MiladRahimi\\Jwt\\": "src/",
+                    "MiladRahimi\\Jwt\\Tests\\": "tests/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Milad Rahimi",
+                    "email": "i@miladrahimi.com",
+                    "homepage": "https://miladrahimi.com"
+                }
+            ],
+            "description": "A PHP implementation of JWT (JSON Web Token) generator, parser, verifier, and validator",
+            "homepage": "https://github.com/miladrahimi/php-jwt",
+            "keywords": [
+                "JSON Web Token",
+                "decoder",
+                "encoder",
+                "jwt",
+                "parser",
+                "token",
+                "validator",
+                "verifier"
+            ],
+            "support": {
+                "issues": "https://github.com/miladrahimi/php-jwt/issues",
+                "source": "https://github.com/miladrahimi/php-jwt/tree/v3.4.0"
+            },
+            "funding": [
+                {
+                    "url": "https://miladrahimi.com/pay.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.paypal.com/paypalme/realmiladrahimi",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/miladrahimi",
+                    "type": "github"
+                }
+            ],
+            "install-path": "../miladrahimi/php-jwt"
+        }
+    ],
+    "dev": false,
+    "dev-package-names": []
+}

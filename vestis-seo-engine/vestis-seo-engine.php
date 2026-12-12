@@ -15,6 +15,13 @@ define( 'VE_SEO_ENGINE_FILE', __FILE__ );
 define( 'VE_SEO_ENGINE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VE_SEO_ENGINE_URL', plugin_dir_url( __FILE__ ) );
 
+// Load production dependencies when present in the packaged distribution.
+$ve_seo_composer_autoload = VE_SEO_ENGINE_PATH . 'vendor/autoload.php';
+if ( is_readable( $ve_seo_composer_autoload ) ) {
+    require_once $ve_seo_composer_autoload;
+}
+unset( $ve_seo_composer_autoload );
+
 // Platform-neutral contracts and registry.
 require_once VE_SEO_ENGINE_PATH . 'core/contracts/interface-agent-credential-verifier.php';
 require_once VE_SEO_ENGINE_PATH . 'core/class-agent-access-policy.php';
