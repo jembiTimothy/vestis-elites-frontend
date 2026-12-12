@@ -52,6 +52,16 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 			'methods' => WP_REST_Server::READABLE,
 			'callback' => array( $this, 'schema_preview' ),
 			'permission_callback' => array( $this, 'can_read' ),
+		) ); 
+		register_rest_route( 've-seo/v1', '/agent/metadata/(?P<id>\d+)', array(
+			'methods' => 'POST',
+			'callback' => array( $this, 'write_metadata' ),
+			'permission_callback' => array( $this, 'can_write_metadata' ),
+		) );
+		register_rest_route( 've-seo/v1', '/agent/schema/settings', array(
+			'methods' => 'POST',
+			'callback' => array( $this, 'write_schema_settings' ),
+			'permission_callback' => array( $this, 'can_write_schema' ),
 		) );
 	}
 
@@ -77,12 +87,32 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 		return is_wp_error( $result ) ? $result : true;
 	}
 
+	public function can_write_metadata( $request ) {
+		$result = $this->authorize( $request, 'seo.metadata.write' );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return $this->authorize_production_write( $request );
+	}
+
+	public function can_write_schema( $request ) {
+		$result = $this->authorize( $request, 'seo.schema.write' );
+		if ( is_wp_error( $result ) ) { return $result; }
+		return $this->authorize_production_write( $request );
+	}
+
+	private function authorize_production_write( $request ) {
+		$environment = defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : '';
+		if ( 'production' !== $environment ) { return true; }
+		$approval = $this->authorize( $request, 'seo.publish.approve' );
+		if ( is_wp_error( $approval ) ) { return $approval; }
+		return $this->authorize( $request, 'seo.production.execute' );
+	}
+
 	public function capabilities() {
 		return rest_ensure_response( array(
 			'api_version' => '1',
-			'read_only' => true,
-			'capabilities' => array( 'content_inventory', 'metadata_read', 'metadata_audit', 'schema_preview' ),
-			'write_api' => 'not_available',
+			'read_only' => false,
+			'capabilities' => array( 'content_inventory', 'metadata_read', 'metadata_audit', 'schema_preview', 'metadata_write', 'schema_settings_write' ),
+			'write_api' => 'available_with_scoped_authorization',
 		) );
 	}
 
@@ -130,6 +160,50 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 
 	public function audit() {
 		return rest_ensure_response( $this->metadata_audit->run() );
+	}
+
+
+	public function write_metadata( $request ) {
+		$id = absint( $request->get_param( 'id' ) );
+		$post = get_post( $id );
+		if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page', 'product' ), true ) || 'publish' !== $post->post_status ) {
+			return new WP_Error( 've_seo_agent_entity_not_found', 'Only published posts, pages and products can be updated.', array( 'status' => 404 ) );
+		}
+		$payload = $request->get_json_params();
+		if ( ! is_array( $payload ) || ! isset( $payload['expected_hash'], $payload['metadata'] ) || ! is_string( $payload['expected_hash'] ) || ! preg_match( '/^[a-f0-9]{64}$/D', $payload['expected_hash'] ) || ! is_array( $payload['metadata'] ) ) {
+			return new WP_Error( 've_seo_agent_write_payload_invalid', 'Submit metadata and the expected_hash from the latest metadata read.', array( 'status' => 400 ) );
+		}
+		$current = $this->metadata_service->resolve_for_post( $id );
+		if ( ! $current ) { return new WP_Error( 've_seo_agent_metadata_unavailable', 'Current metadata could not be resolved.', array( 'status' => 404 ) ); }
+		$current_data = $current->to_array();
+		$current_hash = hash( 'sha256', wp_json_encode( $current_data ) );
+		if ( ! hash_equals( $current_hash, $payload['expected_hash'] ) ) {
+			return new WP_Error( 've_seo_agent_write_conflict', 'Metadata changed since it was read; fetch the latest version and prepare the change again.', array( 'status' => 409, 'current_hash' => $current_hash ) );
+		}
+		$result = $this->metadata_service->save_for_post( $id, $payload['metadata'] );
+		if ( is_wp_error( $result ) ) { return $result; }
+		$updated = $this->metadata_service->resolve_for_post( $id );
+		if ( ! $updated ) { return new WP_Error( 've_seo_agent_write_readback_failed', 'Updated metadata could not be read back.', array( 'status' => 500 ) ); }
+		$updated_data = $updated->to_array();
+		$updated_hash = hash( 'sha256', wp_json_encode( $updated_data ) );
+		$principal = $this->authorize( $request, 'seo.metadata.write' );
+		$agent_id = is_array( $principal ) && isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
+		VE_SEO_Engine_Logger::log( 'agent_metadata_write', array( 'agent_id' => $agent_id, 'entity_id' => $id, 'fields' => array_keys( $payload['metadata'] ), 'before_hash' => $current_hash, 'after_hash' => $updated_hash, 'environment' => defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : 'unknown' ) );
+		return rest_ensure_response( array( 'entity_id' => $id, 'metadata' => $updated_data, 'version_hash' => $updated_hash, 'quality' => $this->quality_analyzer->analyze( $updated_data ), 'read_back_verified' => true ) );
+	}
+
+	public function write_schema_settings( $request ) {
+		$payload = $request->get_json_params();
+		if ( ! is_array( $payload ) ) { return new WP_Error( 've_seo_agent_schema_payload_invalid', 'A schema settings object is required.', array( 'status' => 400 ) ); }
+		if ( isset( $payload['enabled'] ) && true === $payload['enabled'] ) {
+			return new WP_Error( 've_seo_agent_schema_output_locked', 'Public schema output remains locked until output ownership migration is explicitly approved.', array( 'status' => 409 ) );
+		}
+		$result = $this->schema_settings->update_settings( $payload );
+		if ( is_wp_error( $result ) ) { return $result; }
+		$principal = $this->authorize( $request, 'seo.schema.write' );
+		$agent_id = is_array( $principal ) && isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
+		VE_SEO_Engine_Logger::log( 'agent_schema_settings_write', array( 'agent_id' => $agent_id, 'fields' => array_keys( $payload ), 'environment' => defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : 'unknown' ) );
+		return rest_ensure_response( array( 'settings' => $this->schema_settings->get_settings(), 'output_policy' => $this->output_policy->get_status() ) );
 	}
 
 	public function schema_preview( $request ) {
