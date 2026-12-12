@@ -1,0 +1,75 @@
+name: SEO Engine deployment package
+
+on:
+  push:
+    branches:
+      - feature/independent-seo-engine-core
+    paths:
+      - 'vestis-seo-engine/**'
+      - '.github/workflows/seo-engine-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-engine-package
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build PHP 7.4-compatible WP Pusher package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out canonical development branch
+        uses: actions/checkout@v5
+        with:
+          ref: feature/independent-seo-engine-core
+          fetch-depth: 0
+
+      - name: Set up PHP 7.4 and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve and install production dependencies
+        working-directory: vestis-seo-engine
+        run: |
+          composer update --no-dev --prefer-dist --no-interaction --no-progress
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --classmap-authoritative
+          composer check-platform-reqs --no-dev
+
+      - name: Validate plugin and dependency PHP syntax
+        run: |
+          find vestis-seo-engine -type f -name '*.php' ! -path '*/tests/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Verify Composer autoloader and JWT verifier classes
+        working-directory: vestis-seo-engine
+        run: |
+          php -r "require 'vendor/autoload.php'; if (!class_exists('MiladRahimi\\Jwt\\Parser\\Parser') || !class_exists('MiladRahimi\\Jwt\\Verify\\VerifierFactory')) { fwrite(STDERR, 'JWT package autoload verification failed'.PHP_EOL); exit(1); } echo 'JWT dependency autoload verified'.PHP_EOL;"
+
+      - name: Preserve built plugin for deployment branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/ve-seo-engine-package"
+          cp -a vestis-seo-engine/. "$RUNNER_TEMP/ve-seo-engine-package/"
+
+      - name: Publish complete plugin package branch
+        env:
+          DEPLOY_BRANCH: deploy/seo-engine-wppusher
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$DEPLOY_BRANCH"
+          git checkout --force -B "$DEPLOY_BRANCH" "origin/$DEPLOY_BRANCH"
+          rm -rf vestis-seo-engine
+          mkdir -p vestis-seo-engine
+          cp -a "$RUNNER_TEMP/ve-seo-engine-package/." vestis-seo-engine/
+          git add -A vestis-seo-engine
+          if git diff --cached --quiet; then
+            echo "Deployment package is already current."
+          else
+            git commit -m "Build WP Pusher SEO Engine package"
+            git push --force origin "HEAD:refs/heads/$DEPLOY_BRANCH"
+          fi
