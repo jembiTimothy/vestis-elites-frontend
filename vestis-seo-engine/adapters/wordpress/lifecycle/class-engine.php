@@ -26,6 +26,7 @@ final class VE_SEO_Engine {
 		if ( $this->booted ) { return; }
 		$this->booted = true;
 		add_action( 'rest_api_init', array( new VE_SEO_Engine_REST_Controller(), 'register_routes' ) );
+		add_action( 'rest_api_init', array( new VE_SEO_Engine_Agent_REST_Controller(), 'register_routes' ) );
 		$schema_output = new VE_SEO_WordPress_Schema_Output();
 		$schema_output->register();
 		$admin_page = new VE_SEO_WordPress_Admin_Page();
