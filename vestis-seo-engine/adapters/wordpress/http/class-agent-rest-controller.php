@@ -1,6 +1,6 @@
 <?php
 /**
- * Scoped, read-only agent REST API. Owner/admin routes remain separate.
+ * Scoped agent REST API. Owner/admin routes remain separate; writes require exact scopes.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
@@ -200,10 +200,12 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 		if ( isset( $payload['enabled'] ) && true === $payload['enabled'] ) {
 			return new WP_Error( 've_seo_agent_schema_output_locked', 'Public schema output remains locked until output ownership migration is explicitly approved.', array( 'status' => 409 ) );
 		}
+		// Re-authorize inside the handler before any state change; never mutate first.
+		$principal = $this->authorize( $request, 'seo.schema.write' );
+		if ( is_wp_error( $principal ) ) { return $principal; }
+		$agent_id = isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
 		$result = $this->schema_settings->update_settings( $payload );
 		if ( is_wp_error( $result ) ) { return $result; }
-		$principal = $this->authorize( $request, 'seo.schema.write' );
-		$agent_id = is_array( $principal ) && isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
 		VE_SEO_Engine_Logger::log( 'agent_schema_settings_write', array( 'agent_id' => $agent_id, 'fields' => array_keys( $payload ), 'environment' => defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : 'unknown' ) );
 		return rest_ensure_response( array( 'settings' => $this->schema_settings->get_settings(), 'output_policy' => $this->output_policy->get_status() ) );
 	}
