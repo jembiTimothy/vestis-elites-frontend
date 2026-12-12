@@ -81,6 +81,34 @@ final class VE_SEO_WordPress_Agent_Registry {
 		return array_map( array( $this, 'present' ), $rows );
 	}
 
+	/**
+	 * Find a registered identity by its exact trusted issuer and subject.
+	 *
+	 * @param string $issuer Verified token issuer.
+	 * @param string $subject Verified token subject.
+	 * @return array|WP_Error
+	 */
+	public function get_by_identity( $issuer, $subject ) {
+		global $wpdb;
+		if ( ! is_string( $issuer ) || ! is_string( $subject ) || '' === trim( $issuer ) || '' === trim( $subject ) ) {
+			return new WP_Error( 've_seo_agent_identity_invalid', 'A verified issuer and subject are required.', array( 'status' => 400 ) );
+		}
+		$issuer = untrailingslashit( $issuer );
+		$row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT agent_id, display_name, provider, issuer, subject, status, environment, scopes_json, created_at, updated_at, revoked_at FROM {$this->table} WHERE issuer_hash = %s AND subject_hash = %s LIMIT 1",
+			hash( 'sha256', $issuer ),
+			hash( 'sha256', $subject )
+		), ARRAY_A );
+		if ( ! is_array( $row ) ) {
+			return new WP_Error( 've_seo_agent_not_found', 'The provider identity is not registered.', array( 'status' => 404 ) );
+		}
+		$agent = $this->present( $row );
+		if ( ! hash_equals( $agent['issuer'], $issuer ) || ! hash_equals( $agent['subject'], $subject ) ) {
+			return new WP_Error( 've_seo_agent_identity_mismatch', 'The registered identity did not match.', array( 'status' => 403 ) );
+		}
+		return $agent;
+	}
+
 	public function get( $agent_id ) {
 		global $wpdb;
 		if ( ! $this->valid_agent_id( $agent_id ) ) { return new WP_Error( 've_seo_agent_not_found', 'Agent was not found.', array( 'status' => 404 ) ); }

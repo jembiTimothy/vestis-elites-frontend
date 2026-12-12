@@ -40,16 +40,8 @@ final class VE_SEO_WordPress_Agent_Authenticator {
 			}
 		}
 
-		$match = null;
-		foreach ( $this->registry->list_agents() as $agent ) {
-			if ( isset( $agent['issuer'], $agent['subject'] ) &&
-				hash_equals( (string) $agent['issuer'], $principal['issuer'] ) &&
-				hash_equals( (string) $agent['subject'], $principal['subject'] ) ) {
-				$match = $agent;
-				break;
-			}
-		}
-		if ( ! is_array( $match ) || 'active' !== $match['status'] ) {
+		$match = $this->registry->get_by_identity( $principal['issuer'], $principal['subject'] );
+		if ( is_wp_error( $match ) || ! is_array( $match ) || 'active' !== $match['status'] ) {
 			return new WP_Error( 've_seo_agent_forbidden', 'This provider identity is not owner-authorized.', array( 'status' => 403 ) );
 		}
 
