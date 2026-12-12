@@ -55,6 +55,7 @@ require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-sett
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-service.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/services/class-schema-output.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-rest-controller.php';
+require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/http/class-agent-rest-controller.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/admin/class-admin-page.php';
 require_once VE_SEO_ENGINE_PATH . 'adapters/wordpress/lifecycle/class-engine.php';
 
