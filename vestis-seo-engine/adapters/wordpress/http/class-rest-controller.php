@@ -109,7 +109,8 @@ final class VE_SEO_Engine_REST_Controller {
 	}
 
 	public function list_agents() {
-		return rest_ensure_response( array( 'agents' => $this->agent_registry->list_agents(), 'activation_available' => false ) );
+		$auth_configured = defined( 'VE_SEO_AUTH0_ISSUER' ) && is_string( VE_SEO_AUTH0_ISSUER ) && '' !== VE_SEO_AUTH0_ISSUER && defined( 'VE_SEO_AUTH0_AUDIENCE' ) && is_string( VE_SEO_AUTH0_AUDIENCE ) && '' !== VE_SEO_AUTH0_AUDIENCE && defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) && in_array( VE_SEO_ENGINE_ENVIRONMENT, array( 'staging', 'production' ), true ) && function_exists( 'openssl_verify' );
+		return rest_ensure_response( array( 'agents' => $this->agent_registry->list_agents(), 'activation_available' => $auth_configured ) );
 	}
 
 	public function register_agent( $request ) {
