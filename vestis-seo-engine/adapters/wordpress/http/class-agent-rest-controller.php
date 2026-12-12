@@ -153,6 +153,7 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 		return rest_ensure_response( array(
 			'entity_id' => $id,
 			'metadata' => $data,
+			'version_hash' => hash( 'sha256', wp_json_encode( $data ) ),
 			'quality' => $this->quality_analyzer->analyze( $data ),
 			'permalink' => esc_url_raw( get_permalink( $id ), array( 'http', 'https' ) ),
 		) );
@@ -180,14 +181,15 @@ final class VE_SEO_Engine_Agent_REST_Controller {
 		if ( ! hash_equals( $current_hash, $payload['expected_hash'] ) ) {
 			return new WP_Error( 've_seo_agent_write_conflict', 'Metadata changed since it was read; fetch the latest version and prepare the change again.', array( 'status' => 409, 'current_hash' => $current_hash ) );
 		}
+		$principal = $this->authorize( $request, 'seo.metadata.write' );
+		if ( is_wp_error( $principal ) ) { return $principal; }
+		$agent_id = isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
 		$result = $this->metadata_service->save_for_post( $id, $payload['metadata'] );
 		if ( is_wp_error( $result ) ) { return $result; }
 		$updated = $this->metadata_service->resolve_for_post( $id );
 		if ( ! $updated ) { return new WP_Error( 've_seo_agent_write_readback_failed', 'Updated metadata could not be read back.', array( 'status' => 500 ) ); }
 		$updated_data = $updated->to_array();
 		$updated_hash = hash( 'sha256', wp_json_encode( $updated_data ) );
-		$principal = $this->authorize( $request, 'seo.metadata.write' );
-		$agent_id = is_array( $principal ) && isset( $principal['agent_id'] ) ? $principal['agent_id'] : 'unknown';
 		VE_SEO_Engine_Logger::log( 'agent_metadata_write', array( 'agent_id' => $agent_id, 'entity_id' => $id, 'fields' => array_keys( $payload['metadata'] ), 'before_hash' => $current_hash, 'after_hash' => $updated_hash, 'environment' => defined( 'VE_SEO_ENGINE_ENVIRONMENT' ) ? VE_SEO_ENGINE_ENVIRONMENT : 'unknown' ) );
 		return rest_ensure_response( array( 'entity_id' => $id, 'metadata' => $updated_data, 'version_hash' => $updated_hash, 'quality' => $this->quality_analyzer->analyze( $updated_data ), 'read_back_verified' => true ) );
 	}
