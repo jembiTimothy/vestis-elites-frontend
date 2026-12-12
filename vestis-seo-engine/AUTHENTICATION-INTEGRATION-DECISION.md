@@ -64,7 +64,7 @@ Provider selected for implementation planning; no Auth0 tenant has been provisio
 
 The plugin currently declares PHP 7.4 as its minimum. The current `firebase/php-jwt` major release requires PHP 8.0; its older 6.x line has a published security advisory affecting versions before 7.0. It is therefore not an acceptable default for this plugin while PHP 7.4 compatibility remains a requirement. Do not pin an affected 6.x release merely to preserve the declared baseline.
 
-A candidate, `miladrahimi/php-jwt` 3.4.0, currently declares PHP >=7.4, supports RSA RS256 verification, multiple keys and `kid` handling, and was updated in November 2026. It is not yet approved for production use: its dependency tree, implementation, security history, test coverage, and practical integration with Auth0 JWKS must be reviewed. JWKS-to-verifier key construction and rotation behavior must be tested rather than assumed. The candidate review is not a dependency installation or a completed verifier.
+A candidate, `miladrahimi/php-jwt` 3.4.0, currently declares PHP >=7.4, supports RSA RS256 verification, multiple keys and `kid` handling, and Packagist reports the package was last updated on 4 October 2026. It is not yet approved for production use: its dependency tree, implementation, security history, test coverage, and practical integration with Auth0 JWKS must be reviewed. JWKS-to-verifier key construction and rotation behavior must be tested rather than assumed. The candidate review is not a dependency installation or a completed verifier.
 
 **Current implementation gate:** retain PHP 7.4 compatibility unless a verified production PHP baseline authorizes a deliberate minimum-version change. Do not add JWT parsing/signature code by hand. Do not enable agent authentication until a maintained library and the full negative-case test suite are accepted.
 
@@ -75,3 +75,20 @@ The owner has now created an Auth0 account, a Machine-to-Machine application, an
 The screenshots reviewed establish that these dashboard resources exist. They do not yet establish the exact tenant issuer URL, API audience/identifier, saved presence of all eight scopes, M2M grant selection, client credential availability, or a successful token issuance. Those values must be verified from the relevant Auth0 settings before implementation can be configured against a real tenant.
 
 No client secret has been shared or stored. No Auth0 token has been issued to this assistant or the SEO Engine. No agent is authenticated or authorized, and no WordPress site has been changed. Account-owner-only actions remain limited to verifying settings and placing the secret directly into a secure server-side configuration; do not send secrets in chat.
+
+
+## Source-level dependency review — 12 December 2026
+
+The candidate's tagged v3.4.0 source and Composer manifest have now been inspected directly.
+
+- Runtime requirements are limited to PHP >=7.4, `ext-openssl` and `ext-json`; PHPUnit is a development dependency only. The package declares PSR-4 autoloading and no other runtime Composer packages.
+- The library supplies RS256 verification, a verifier factory keyed by `kid`, strict JSON parsing, and a default validator that checks present `exp`, `nbf` and `iat` claims.
+- Its parser requires a `typ` header, but its own source permits an absent `alg` header and only checks the algorithm when the header contains one. Our adapter must therefore reject any token unless `alg` is exactly `RS256` before invoking the parser. The adapter must also require a non-empty `kid`, resolve that exact key from the trusted JWKS set, and never select a verifier based on an untrusted algorithm value.
+- The default validator does not by itself enforce our exact Auth0 issuer and audience. The adapter must require and validate `iss`, `aud`, `exp`, `nbf`, and the identity claims needed for registry binding, with exact issuer/audience matching and explicit type checks.
+- The inspected package source does not provide Auth0 JWKS retrieval, HTTP caching, issuer/audience configuration or our agent registry policy. Those remain small, separate adapter responsibilities and must be tested for cache expiry, bounded refresh, unknown key IDs and rotation.
+
+**Dependency decision:** approve `miladrahimi/php-jwt` 3.4.0 as the preferred verification-library candidate for an isolated implementation spike, not as an already installed or production-approved dependency. It fits the declared PHP baseline and has no extra runtime package dependencies, but the strict adapter and negative-case tests remain mandatory.
+
+**Packaging gate:** the SEO Engine currently has no Composer manifest or vendor autoloader, and its existing GitHub Actions workflow runs standalone PHP tests without Composer. Before adding this dependency, choose one reproducible build/package step that includes the library's vendor files in the distributable plugin while keeping Composer and development dependencies off the production server. Do not hand-copy library source or add an unverified autoloader.
+
+No dependency or runtime code has been added by this review.
