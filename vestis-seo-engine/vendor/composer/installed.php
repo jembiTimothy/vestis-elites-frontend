@@ -3,7 +3,7 @@
         'name' => 'vestis-elites/seo-engine',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '4766030a0971955bd23273bd7bae3272a1998aaa',
+        'reference' => '0e6fbafb0a2819e17ffb668ca9ff6e483211223e',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'vestis-elites/seo-engine' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '4766030a0971955bd23273bd7bae3272a1998aaa',
+            'reference' => '0e6fbafb0a2819e17ffb668ca9ff6e483211223e',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
