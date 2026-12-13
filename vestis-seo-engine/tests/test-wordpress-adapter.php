@@ -17,10 +17,12 @@ final class VE_SEO_WP_Test_Settings implements VE_SEO_Core_Settings_Store_Interf
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 class VE_SEO_Test_REST_Request { private $params; public function __construct( $params ) { $this->params = $params; } public function get_json_params() { $body = $this->params; unset( $body['id'], $body['search'] ); return $body; } public function get_param( $key ) { return $this->params[ $key ] ?? null; } }
 class WP_Query { public $posts = array(); public function __construct( $args ) { $source = isset( $GLOBALS['ve_wp_query_posts'] ) ? $GLOBALS['ve_wp_query_posts'] : array( (object) array( 'ID' => 42, 'post_type' => 'product' ) ); $offset = ( (int) ( $args['paged'] ?? 1 ) - 1 ) * (int) ( $args['posts_per_page'] ?? 10 ); $this->posts = array_slice( $source, $offset, (int) ( $args['posts_per_page'] ?? 10 ) ); } }
+$GLOBALS['wpdb'] = (object) array( 'prefix' => 'wp_test_' );
 $GLOBALS['ve_wp_hooks'] = array();
 $GLOBALS['ve_wp_routes'] = array();
 $GLOBALS['ve_wp_can_manage'] = false;
 function add_action( $hook, $callback ) { $GLOBALS['ve_wp_hooks'][ $hook ][] = $callback; }
+function add_filter( $hook, $callback ) { $GLOBALS['ve_wp_hooks'][ $hook ][] = $callback; }
 function do_action( $hook, ...$args ) { foreach ( $GLOBALS['ve_wp_hooks'][ $hook ] ?? array() as $callback ) { call_user_func_array( $callback, $args ); } }
 function register_rest_route( $namespace, $route, $args ) { $GLOBALS['ve_wp_routes'][ $namespace . $route ] = $args; }
 function __( $text, $domain = null ) { return $text; }
