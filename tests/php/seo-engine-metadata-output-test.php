@@ -48,7 +48,7 @@ function absint( $value ) { return abs( (int) $value ); }
 function get_post( $id ) { return (object) array( 'ID' => (int) $id, 'post_type' => 'page' ); }
 function is_singular( $types = array() ) { return true; }
 function get_queried_object_id() { return 42; }
-function get_option( $key, $default = false ) { return 'blog_public' === $key ? '1' : $default; }
+function get_option( $key, $default = false ) { return 'blog_public' === $key ? ( $GLOBALS['ve_test_blog_public'] ?? '1' ) : $default; }
 function esc_attr( $value ) { return htmlspecialchars( (string) $value, ENT_QUOTES, 'UTF-8' ); }
 function esc_url( $value ) { return filter_var( $value, FILTER_VALIDATE_URL ) ? $value : ''; }
 function add_filter() {}
@@ -62,6 +62,12 @@ ve_test_assert( ! $disabled->can_render(), 'output remains disabled until owners
 $settings->set( VE_SEO_WordPress_Metadata_Output_Policy::SETTING_KEY, VE_SEO_WordPress_Metadata_Output_Policy::OWNER_ENGINE );
 $rank_math_present = new VE_SEO_WordPress_Metadata_Output_Policy( $settings, true );
 ve_test_assert( ! $rank_math_present->can_render(), 'engine output is blocked when Rank Math is detected' );
+$blocked_service = new VE_SEO_WordPress_Metadata_Service( $settings, new VE_Test_Repository(), new VE_Test_Context() );
+$blocked_output = new VE_SEO_WordPress_Metadata_Output( $blocked_service, $rank_math_present );
+ob_start();
+$blocked_output->render();
+$blocked_html = ob_get_clean();
+ve_test_assert( '' === $blocked_html, 'renderer emits no metadata while Rank Math owns or is detected' );
 
 $rank_math_absent = new VE_SEO_WordPress_Metadata_Output_Policy( $settings, false );
 ve_test_assert( $rank_math_absent->can_render(), 'engine output is allowed only when it owns output and Rank Math is absent' );
@@ -87,5 +93,10 @@ ve_test_assert( false !== strpos( $html, 'name="description" content="Owned desc
 ve_test_assert( false !== strpos( $html, 'rel="canonical" href="https://example.test/page/"' ), 'entity-specific canonical URL fallback is rendered' );
 ve_test_assert( false !== strpos( $html, 'property="og:title" content="Owned title"' ), 'Open Graph title is rendered' );
 ve_test_assert( false !== strpos( $html, 'name="twitter:card"' ), 'Twitter card metadata is rendered' );
+
+$GLOBALS['ve_test_blog_public'] = '0';
+$robots = $output->filter_robots( array() );
+ve_test_assert( ! empty( $robots['noindex'] ) && ! empty( $robots['nofollow'] ), 'staging-wide noindex and nofollow cannot be overridden' );
+$GLOBALS['ve_test_blog_public'] = '1';
 
 echo "All SEO metadata output tests passed." . PHP_EOL;
