@@ -13,7 +13,6 @@ use MiladRahimi\Jwt\Cryptography\Keys\RsaPublicKey;
 use MiladRahimi\Jwt\Parser;
 
 final class VE_SEO_WordPress_Auth0_Credential_Verifier implements VE_SEO_Core_Agent_Credential_Verifier_Interface {
-	const CACHE_KEY = 've_seo_auth0_jwks_v2';
 	const CACHE_TTL = 300;
 	const MAX_TOKEN_BYTES = 16384;
 	const MAX_JWKS_BYTES = 65536;
@@ -37,7 +36,7 @@ final class VE_SEO_WordPress_Auth0_Credential_Verifier implements VE_SEO_Core_Ag
 
 			$key = $this->find_signing_key( $issuer, $header['kid'] );
 			if ( ! is_array( $key ) ) {
-				delete_transient( self::CACHE_KEY );
+				delete_transient( $this->cache_key( $issuer ) );
 				$key = $this->find_signing_key( $issuer, $header['kid'], true );
 			}
 			if ( ! is_array( $key ) ) { return null; }
@@ -74,7 +73,7 @@ final class VE_SEO_WordPress_Auth0_Credential_Verifier implements VE_SEO_Core_Ag
 
 	private function get_jwks( $issuer, $refresh = false ) {
 		if ( ! $refresh ) {
-			$cached = get_transient( self::CACHE_KEY );
+			$cached = get_transient( $this->cache_key( $issuer ) );
 			if ( is_array( $cached ) && isset( $cached['issuer'], $cached['keys'] ) && hash_equals( $issuer, $cached['issuer'] ) && is_array( $cached['keys'] ) ) { return $cached['keys']; }
 		}
 		$url = rtrim( $issuer, '/' ) . '/.well-known/jwks.json';
@@ -84,8 +83,16 @@ final class VE_SEO_WordPress_Auth0_Credential_Verifier implements VE_SEO_Core_Ag
 		if ( ! is_string( $body ) || strlen( $body ) > self::MAX_JWKS_BYTES ) { return null; }
 		$data = json_decode( $body, true );
 		if ( ! is_array( $data ) || ! isset( $data['keys'] ) || ! is_array( $data['keys'] ) ) { return null; }
-		set_transient( self::CACHE_KEY, array( 'issuer' => $issuer, 'keys' => $data['keys'] ), self::CACHE_TTL );
+		set_transient( $this->cache_key( $issuer ), array( 'issuer' => $issuer, 'keys' => $data['keys'] ), self::CACHE_TTL );
 		return $data['keys'];
+	}
+
+	/**
+	 * Keep JWKS caches isolated by issuer so staging and production never
+	 * overwrite one another's signing-key cache in a shared WordPress database.
+	 */
+	private function cache_key( $issuer ) {
+		return 've_seo_auth0_jwks_v2_' . md5( $issuer );
 	}
 
 	private function decode_json_segment( $segment ) {
