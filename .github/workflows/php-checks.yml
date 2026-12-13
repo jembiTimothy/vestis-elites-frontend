@@ -6,6 +6,7 @@ on:
       - feature/global-ve-header
       - development
       - feature/site-search
+      - feature/independent-seo-engine-core
   pull_request:
     branches:
       - main
